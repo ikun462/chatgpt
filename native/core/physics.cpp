@@ -10,7 +10,8 @@ void System::set_bodies(std::vector<Body> bodies) {
     for(const auto& b:bodies) {
         if(!ids.insert(b.id).second || !std::isfinite(b.mass) || b.mass<=0 ||
            !std::isfinite(b.radius) || b.radius<=0 || !std::isfinite(b.spin_period) ||
-           b.spin_period==0 || !b.position.finite() || !b.velocity.finite())
+           b.spin_period==0 || !b.position.finite() || !b.velocity.finite() || !b.spin_angular_momentum.finite() ||
+           !std::isfinite(b.strength) || b.strength<0)
             throw std::invalid_argument("Invalid body state");
     }
     for(size_t i=0;i<bodies.size();++i) for(size_t j=i+1;j<bodies.size();++j)
@@ -55,6 +56,9 @@ bool System::step(double dt) {
     catch(...) { *this=std::move(backup); throw; }
 }
 bool System::step_impl(double dt) {
+    struct DepthGuard { int& value; ~DepthGuard(){--value;} } guard{contact_depth_};
+    ++contact_depth_;
+    if(contact_depth_>128) throw std::runtime_error("Contact recursion budget exceeded; reduce timestep");
     if(!std::isfinite(dt)||dt<=0) throw std::invalid_argument("dt must be positive and finite");
     trial_=bodies_;
     accelerations(bodies_,a0_);
@@ -82,8 +86,10 @@ bool System::step_impl(double dt) {
         // Contact time is exact along this Verlet drift chord, not the curved orbit.
         for(size_t i=0;i<bodies_.size();++i) {
             bodies_[i].position+=(trial_[i].position-bodies_[i].position)*earliest;
-            bodies_[i].velocity+=a0_[i]*(dt*earliest);
+            bodies_[i].velocity+=a0_[i]*(0.5*dt*earliest);
         }
+        accelerations(bodies_,a1_);
+        for(size_t k=0;k<bodies_.size();++k) bodies_[k].velocity+=a1_[k]*(0.5*dt*earliest);
         time_+=dt*earliest;
         resolve(first,second);
         const double remaining=dt*(1-earliest);

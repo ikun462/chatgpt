@@ -1,5 +1,7 @@
 extends "res://scripts/main.gd"
 
+var damage: Dictionary = {}
+var original_surfaces: Dictionary = {}
 var registry: Dictionary = {}
 var selector: OptionButton
 var events_label: Label
@@ -13,6 +15,32 @@ var event_count := 0
 func _ready() -> void:
 	super._ready()
 	_load_experiment(0)
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--m1-scene="):
+			var demo_index := int(argument.get_slice("=",1))
+			fragments_input.select(1)
+			speed_input.value = 15000.0 if demo_index == 5 else 8000.0
+			_load_experiment(demo_index)
+			for i in range(4000):
+				sim.advance(0.1,1.0,8.0)
+				if not sim.get_collision_events().is_empty(): break
+			_physics_process(0.0)
+			_process(0.0)
+			paused = true
+			# Inspection view: clouds hidden, supplemental white lamp exposes cavity geometry.
+			clouds.visible = false
+			var lamp := DirectionalLight3D.new()
+			lamp.light_energy = 1.2
+			add_child(lamp)
+			lamp.look_at(Vector3(-1,-0.3,-0.4),Vector3.UP)
+			camera.yaw = PI/2.0
+			camera.pitch = 0.1
+			var point := Vector3.ZERO
+			if demo_index != 5:
+				var e: Dictionary = sim.get_collision_events()[0]
+				var n: PackedFloat64Array = e.normal
+				point = Vector3(n[0],n[1],n[2]) * (6.371 if demo_index==4 else 1.7374)
+			camera.focus_point(point,2.4 if demo_index==4 else 2.0 if demo_index==6 else 12.0,0.01)
 	if "--stage2-smoke" in OS.get_cmdline_user_args():
 		for i in range(120): sim.advance(0.1,1.0,8.0)
 		_physics_process(0.0)
@@ -31,8 +59,8 @@ func _build_ui() -> void:
 	theme.default_font_size = 18
 	root.theme = theme
 	var box := _panel(root, 20, 20, 345)
-	box.add_child(_label("第二阶段 · 碰撞实验", 25))
-	for entry in [["两颗小行星碰撞",0],["小行星撞击月球",1],["月球撞击地球",2],["恢复标准太阳系（近似）",3]]:
+	box.add_child(_label("M1 · 碰撞整改验证", 25))
+	for entry in [["两颗小行星碰撞",0],["小行星撞击月球",1],["月球撞击地球",2],["恢复标准太阳系（近似）",3],["M1 A · 小行星撞地球",4],["M1 B · 相近质量碰撞",5],["M1 C · 斜撞月球",6]]:
 		box.add_child(_button(entry[0], _load_experiment.bind(entry[1])))
 	box.add_child(_label("初始撞击速度 m/s（重新加载生效）",15))
 	speed_input = SpinBox.new()
@@ -65,7 +93,7 @@ func _build_ui() -> void:
 	events_label = _label("",15)
 	events_label.position = Vector2(390,30)
 	root.add_child(events_label)
-	status_label = _label("宏观破碎近似 · 全部碎片具有独立双精度状态",17)
+	status_label = _label("宏观碰撞近似 · 独立物理碎片 · 表面损伤为视觉几何模型",17)
 	status_label.position = Vector2(390,1000)
 	root.add_child(status_label)
 
@@ -75,9 +103,14 @@ func _load_experiment(index: int) -> void:
 	scenario = index
 	units = 1000.0 if index == 0 else METERS_PER_UNIT
 	var speed: float = speed_input.value
+	for id in original_surfaces:
+		if registry.has(id):
+			var surface: MeshInstance3D = earth if id == 1 else registry[id]
+			surface.mesh = original_surfaces[id]
+	damage.clear()
 	sim.load_scenario(index,speed,[100,500,1000][fragments_input.selected])
-	sim.set_fixed_step(0.1 if index == 0 else 1.0 if index < 3 else 60.0)
-	time_scale = 1.0 if index == 0 else 100.0 if index < 3 else 3600.0
+	sim.set_fixed_step(60.0 if index == 3 else 0.1)
+	time_scale = 3600.0 if index == 3 else 1.0 if index == 0 else 100.0
 	paused = false
 	event_count = 0
 	pause_button.text = "暂停"
@@ -107,8 +140,8 @@ func _sync_registry() -> void:
 				var mesh := SphereMesh.new()
 				mesh.radius = 1.0
 				mesh.height = 2.0
-				mesh.radial_segments = 12 if b.fragment else 48
-				mesh.rings = 6 if b.fragment else 24
+				mesh.radial_segments = 12 if b.fragment else 128
+				mesh.rings = 6 if b.fragment else 64
 				node = MeshInstance3D.new()
 				node.mesh = mesh
 				node.material_override = material
@@ -143,6 +176,7 @@ func _physics_process(delta: float) -> void:
 	var events: Array = sim.get_collision_events()
 	if events.size() != event_count or selector.item_count != bodies.size():
 		_sync_registry()
+		for e in events.slice(event_count): _apply_damage(e)
 		if events.size() > event_count:
 			camera.focus_point(Vector3.ZERO,40.0 if scenario == 0 else camera.distance,0.1)
 		event_count = events.size()
@@ -166,7 +200,7 @@ func _process(delta: float) -> void:
 	if ui_elapsed > 0.25:
 		ui_elapsed = 0
 		_update_stats()
-	if "--stage2-smoke" in OS.get_cmdline_user_args():
+	if "--stage2-smoke" in OS.get_cmdline_user_args() or str(OS.get_cmdline_user_args()).contains("--m1-scene="):
 		smoke_frames += 1
 		if smoke_frames == 30:
 			get_viewport().get_texture().get_image().save_png("user://stage2-smoke.png")
@@ -189,3 +223,21 @@ func _update_stats() -> void:
 	var b: Dictionary = bodies[selected]
 	info_label.text = "%s #%d\n质量 %s kg\n半径 %.3f km\n密度 %.1f kg/m³" % [b.name,b.id,_scientific(b.mass),b.radius/1000.0,b.density]
 	stats_label.text = "%d 个独立物理对象\n%d FPS · %.3f ms / 物理回调\n模拟时间 %.2f s\n动量残差 %s kg·m/s" % [bodies.size(),Engine.get_frames_per_second(),diagnostic.physics_ms,diagnostic.time,_scientific(diagnostic.momentum_residual)]
+
+func _apply_damage(event: Dictionary) -> void:
+	var id: int = event.survivor
+	if not event.rocky or id == 0 or not registry.has(id) or event.crater_depth_m <= 0: return
+	var surface: MeshInstance3D = earth if id == 1 else registry[id]
+	if not original_surfaces.has(id): original_surfaces[id] = surface.mesh
+	if not damage.has(id): damage[id] = load("res://scripts/collision/surface_damage.gd").new()
+	var radius := 1.0
+	for body in bodies:
+		if body.id == id: radius = body.radius
+	var normal_data: PackedFloat64Array = event.normal
+	var world_direction := Vector3(normal_data[0],normal_data[1],normal_data[2])
+	var local_direction := surface.global_basis.inverse()*world_direction
+	damage[id].apply(surface,local_direction,event.crater_radius_m/radius,event.crater_depth_m/radius)
+	print("DAMAGE id=",id," direction=",local_direction," displacement=",damage[id].last_max_displacement)
+	if id == 2:
+		var material: StandardMaterial3D = surface.material_override
+		material.vertex_color_use_as_albedo = true

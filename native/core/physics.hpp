@@ -20,6 +20,7 @@ struct Vec3 {
     double norm() const { return std::sqrt(dot(*this)); }
     bool finite() const { return std::isfinite(x)&&std::isfinite(y)&&std::isfinite(z); }
 };
+enum class Material { Rock, Ice, Gas, Star };
 struct Body {
     uint64_t id=0;
     std::string name;
@@ -27,6 +28,8 @@ struct Body {
     Vec3 position, velocity;
     bool fragment=false;
     Vec3 spin_angular_momentum;
+    Material material=Material::Rock;
+    double strength=1e5; // J/kg phenomenological disruption strength
     double density() const { return mass/(4.0/3.0*PI*radius*radius*radius); }
 };
 struct Diagnostics {
@@ -39,6 +42,13 @@ struct CollisionEvent {
     uint64_t first, second;
     double time, relative_speed, impact_energy;
     size_t fragments;
+    uint64_t survivor=0;
+    Vec3 contact, normal;
+    double impact_parameter=0, crater_radius=0, crater_depth=0;
+    double kinetic_before=0, kinetic_after=0, rotation_before=0, rotation_after=0;
+    double potential_before=0, potential_after=0, unresolved_internal=0, ejecta_kinetic=0;
+    std::string outcome="merge";
+    bool rocky=false;
 };
 class System {
     std::vector<Body> bodies_;
@@ -49,6 +59,7 @@ class System {
     size_t fragment_count_=100;
     uint64_t next_id_=1;
     std::vector<CollisionEvent> events_;
+    int contact_depth_=0;
     bool step_impl(double dt);
     void resolve(size_t first, size_t second);
     void accelerations(const std::vector<Body>& state, std::vector<Vec3>& out) const;

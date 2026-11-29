@@ -3,7 +3,14 @@
 namespace solar {
 void System::reset_collision_demo(int scenario,double speed) {
     if(!std::isfinite(speed)||speed<=0||speed>1e6) throw std::invalid_argument("Invalid impact speed");
-    if(scenario==0) {
+    if(scenario>=4 && scenario<=6) {
+        if(scenario==4) set_bodies({{1,"Earth",5.9724e24,6371000,86164,{},{}},
+            {11,"Asteroid",1e18,50000,86400,{9e6,0,0},{-speed,0,0}}});
+        if(scenario==5) set_bodies({{11,"Rock A",1e20,200000,86400,{-5e5,0,0},{speed/2,0,0}},
+            {12,"Rock B",1e20,200000,86400,{5e5,0,0},{-speed/2,0,0}}});
+        if(scenario==6) set_bodies({{2,"Moon",7.346e22,1737400,2360592,{},{}},
+            {11,"Asteroid",1e18,50000,86400,{3e6,1.1e6,0},{-speed,0,0}}});
+    } else if(scenario==0) {
         set_bodies({{11,"Asteroid A",1e12,500,86400,{-5000,0,0},{speed/2,0,0}},
                     {12,"Asteroid B",1e12,500,86400,{5000,0,0},{-speed/2,0,0}}});
     } else if(scenario==1) {
@@ -34,6 +41,8 @@ void System::reset_solar_system() {
     Vec3 center,velocity; double mass=0;
     for(const auto& b:state){mass+=b.mass;center+=b.position*b.mass;velocity+=b.velocity*b.mass;}
     for(auto& b:state){b.position-=center/mass;b.velocity-=velocity/mass;}
+    state[0].material=Material::Star;
+    for(auto& body:state) if(body.name=="Jupiter"||body.name=="Saturn"||body.name=="Uranus"||body.name=="Neptune") body.material=Material::Gas;
     set_bodies(std::move(state)); response_=true;
 }
 }

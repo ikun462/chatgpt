@@ -55,7 +55,7 @@ Array SolarSimulation::get_bodies() const {
     Array a;
     for(const auto& b:system.bodies()){
         Dictionary d;d["id"]=int64_t(b.id);d["name"]=String::utf8(b.name.c_str());d["mass"]=b.mass;d["radius"]=b.radius;
-        d["fragment"]=b.fragment;d["density"]=b.density();d["spin_period"]=b.spin_period;d["position_m"]=pack(b.position);d["velocity_m_s"]=pack(b.velocity);
+        d["material"]=int(b.material);d["spin_angular_momentum"]=pack(b.spin_angular_momentum);d["fragment"]=b.fragment;d["density"]=b.density();d["spin_period"]=b.spin_period;d["position_m"]=pack(b.position);d["velocity_m_s"]=pack(b.velocity);
         a.push_back(d);
     }return a;
 }
@@ -106,7 +106,15 @@ Array SolarSimulation::get_collision_events() const {
     for(const auto& e:system.events()) {
         Dictionary d;d["first"]=int64_t(e.first);d["second"]=int64_t(e.second);
         d["time"]=e.time;d["speed"]=e.relative_speed;d["energy"]=e.impact_energy;
-        d["fragments"]=int64_t(e.fragments);result.push_back(d);
+        d["fragments"]=int64_t(e.fragments);
+        d["survivor"]=int64_t(e.survivor);d["normal"]=pack(e.normal);d["contact_m"]=pack(e.contact);
+        d["impact_parameter"]=e.impact_parameter;d["crater_radius_m"]=e.crater_radius;d["crater_depth_m"]=e.crater_depth;
+        d["rocky"]=e.rocky;d["outcome"]=String::utf8(e.outcome.c_str());
+        d["kinetic_before"]=e.kinetic_before;d["kinetic_after"]=e.kinetic_after;
+        d["rotation_before"]=e.rotation_before;d["rotation_after"]=e.rotation_after;
+        d["potential_before"]=e.potential_before;d["potential_after"]=e.potential_after;
+        d["unresolved_internal"]=e.unresolved_internal;d["ejecta_kinetic"]=e.ejecta_kinetic;
+        result.push_back(d);
     }
     return result;
 }
