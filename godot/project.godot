@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Solar Sandbox · 太阳系物理沙盒"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/stage2.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/description="第一阶段：真实地月引力实验室"
 

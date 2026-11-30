@@ -1,7 +1,17 @@
 extends "res://scripts/main.gd"
 
+var damage: Dictionary = {}
+var original_moon_material: Material
+var original_surfaces: Dictionary = {}
 var registry: Dictionary = {}
 var selector: OptionButton
+const RATES := [1.0,10.0,100.0,1000.0,3600.0,86400.0]
+var rates: OptionButton
+var inspect_button: Button
+var scar_id := 0
+var scar_direction := Vector3.ZERO
+var glow_materials: Dictionary = {}
+var scar_width := 0.0
 var events_label: Label
 var speed_input: SpinBox
 var fragments_input: OptionButton
@@ -13,6 +23,32 @@ var event_count := 0
 func _ready() -> void:
 	super._ready()
 	_load_experiment(0)
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--m1-scene="):
+			var demo_index := int(argument.get_slice("=",1))
+			fragments_input.select(1)
+			speed_input.value = 15000.0 if demo_index == 5 else 8000.0
+			_load_experiment(demo_index)
+			for i in range(4000):
+				sim.advance(0.1,1.0,8.0)
+				if not sim.get_collision_events().is_empty(): break
+			_physics_process(0.0)
+			_process(0.0)
+			paused = true
+			# Inspection view: clouds hidden, supplemental white lamp exposes cavity geometry.
+			clouds.visible = false
+			var lamp := DirectionalLight3D.new()
+			lamp.light_energy = 1.2
+			add_child(lamp)
+			lamp.look_at(Vector3(-1,-0.3,-0.4),Vector3.UP)
+			camera.yaw = PI/2.0
+			camera.pitch = 0.1
+			var point := Vector3.ZERO
+			if demo_index != 5:
+				var e: Dictionary = sim.get_collision_events()[0]
+				var n: PackedFloat64Array = e.normal
+				point = Vector3(n[0],n[1],n[2]) * (6.371 if demo_index==4 else 1.7374)
+			camera.focus_point(point,2.4 if demo_index==4 else 2.0 if demo_index==6 else 12.0,0.01)
 	if "--stage2-smoke" in OS.get_cmdline_user_args():
 		for i in range(120): sim.advance(0.1,1.0,8.0)
 		_physics_process(0.0)
@@ -31,8 +67,8 @@ func _build_ui() -> void:
 	theme.default_font_size = 18
 	root.theme = theme
 	var box := _panel(root, 20, 20, 345)
-	box.add_child(_label("第二阶段 · 碰撞实验", 25))
-	for entry in [["两颗小行星碰撞",0],["小行星撞击月球",1],["月球撞击地球",2],["恢复标准太阳系（近似）",3]]:
+	box.add_child(_label("M1 · 碰撞整改验证", 25))
+	for entry in [["两颗小行星碰撞",0],["小行星撞击月球",1],["月球撞击地球",2],["恢复标准太阳系（近似）",3],["M1 A · 小行星撞地球",4],["M1 B · 相近质量碰撞",5],["M1 C · 斜撞月球",6]]:
 		box.add_child(_button(entry[0], _load_experiment.bind(entry[1])))
 	box.add_child(_label("初始撞击速度 m/s（重新加载生效）",15))
 	speed_input = SpinBox.new()
@@ -52,11 +88,13 @@ func _build_ui() -> void:
 	box.add_child(selector)
 	pause_button = _button("暂停", _toggle_pause)
 	box.add_child(pause_button)
-	var rates := OptionButton.new()
-	for text in ["×1","×10","×100","×1000","×86400"]:
-		rates.add_item(text)
-	rates.item_selected.connect(func(index: int): time_scale = [1.0,10.0,100.0,1000.0,86400.0][index])
+	rates = OptionButton.new()
+	for rate in RATES:
+		rates.add_item("×%d" % int(rate))
+	rates.item_selected.connect(func(index: int): time_scale = RATES[index])
 	box.add_child(rates)
+	inspect_button = _button("查看撞击点", _view_impact)
+	box.add_child(inspect_button)
 	box.add_child(_button("返回第一阶段地月实验室", func(): get_tree().change_scene_to_file("res://scenes/main.tscn")))
 	info_label = _label("",16)
 	box.add_child(info_label)
@@ -65,19 +103,33 @@ func _build_ui() -> void:
 	events_label = _label("",15)
 	events_label.position = Vector2(390,30)
 	root.add_child(events_label)
-	status_label = _label("宏观破碎近似 · 全部碎片具有独立双精度状态",17)
+	status_label = _label("宏观碰撞近似 · 独立物理碎片 · 表面损伤为视觉几何模型",17)
 	status_label.position = Vector2(390,1000)
 	root.add_child(status_label)
 
 func _load_experiment(index: int) -> void:
-	if index != scenario and index < 3:
-		speed_input.value = [1000.0,8000.0,25000.0][index]
+	if index != scenario and index != 3:
+		speed_input.value = [1000.0,8000.0,25000.0,0.0,8000.0,15000.0,8000.0][index]
 	scenario = index
 	units = 1000.0 if index == 0 else METERS_PER_UNIT
 	var speed: float = speed_input.value
+	for id in original_surfaces:
+		if registry.has(id):
+			var surface: MeshInstance3D = earth if id == 1 else registry[id]
+			surface.mesh = original_surfaces[id]
+	for id in glow_materials:
+		glow_materials[id].mat.set_shader_parameter("impact_heat",0.0)
+	glow_materials.clear()
+	if original_moon_material != null: moon.material_override = original_moon_material
+	events_label.text = ""
+	damage.clear()
+	original_surfaces.clear()
+	scar_id = 0
+	inspect_button.disabled = true
 	sim.load_scenario(index,speed,[100,500,1000][fragments_input.selected])
-	sim.set_fixed_step(0.1 if index == 0 else 1.0 if index < 3 else 60.0)
-	time_scale = 1.0 if index == 0 else 100.0 if index < 3 else 3600.0
+	sim.set_fixed_step(60.0 if index == 3 else 0.1)
+	time_scale = 3600.0 if index == 3 else 1.0 if index == 0 else 100.0
+	rates.select(RATES.find(time_scale))
 	paused = false
 	event_count = 0
 	pause_button.text = "暂停"
@@ -107,8 +159,8 @@ func _sync_registry() -> void:
 				var mesh := SphereMesh.new()
 				mesh.radius = 1.0
 				mesh.height = 2.0
-				mesh.radial_segments = 12 if b.fragment else 48
-				mesh.rings = 6 if b.fragment else 24
+				mesh.radial_segments = 12 if b.fragment else 128
+				mesh.rings = 6 if b.fragment else 64
 				node = MeshInstance3D.new()
 				node.mesh = mesh
 				node.material_override = material
@@ -122,6 +174,7 @@ func _sync_registry() -> void:
 			registry.erase(id)
 	earth_axis.visible = alive.has(1)
 	moon.visible = alive.has(2)
+	if not alive.has(scar_id): inspect_button.disabled = true
 	if not alive.has(selected_id):
 		selected_id = bodies[0].id
 	selector.clear()
@@ -143,7 +196,10 @@ func _physics_process(delta: float) -> void:
 	var events: Array = sim.get_collision_events()
 	if events.size() != event_count or selector.item_count != bodies.size():
 		_sync_registry()
-		if events.size() > event_count:
+		for e in events.slice(event_count): _apply_damage(e)
+		if scar_id and registry.has(scar_id) and events.size() > event_count:
+			_view_impact()
+		elif events.size() > event_count:
 			camera.focus_point(Vector3.ZERO,40.0 if scenario == 0 else camera.distance,0.1)
 		event_count = events.size()
 	if not events.is_empty():
@@ -160,13 +216,16 @@ func _process(delta: float) -> void:
 		node.position = positions[i]
 		var base := RADII[0] if b.id == 1 else RADII[1] if b.id == 2 else 1.0
 		node.scale = Vector3.ONE * (b.radius / units / base)
+	for id in glow_materials:
+		var glow: Dictionary = glow_materials[id]
+		glow.mat.set_shader_parameter("impact_heat",glow.intensity*exp(-maxf(0,diagnostic.time-glow.time)/90.0))
 	orbit_root.visible = false
 	history_root.visible = false
 	ui_elapsed += delta
 	if ui_elapsed > 0.25:
 		ui_elapsed = 0
 		_update_stats()
-	if "--stage2-smoke" in OS.get_cmdline_user_args():
+	if "--stage2-smoke" in OS.get_cmdline_user_args() or str(OS.get_cmdline_user_args()).contains("--m1-scene="):
 		smoke_frames += 1
 		if smoke_frames == 30:
 			get_viewport().get_texture().get_image().save_png("user://stage2-smoke.png")
@@ -179,6 +238,7 @@ func _focus(index: int) -> void:
 	selected_id = bodies[selected].id
 	var radius: float = bodies[selected].radius / units
 	camera.focus_point(Vector3.ZERO,maxf(radius*8,15.0 if scenario==0 else 20.0),maxf(radius*1.1,0.01))
+	if scenario == 5: camera.focus_point(Vector3.ZERO,1.9,0.01)
 	camera.far = 12000.0
 
 func _refresh_prediction() -> void:
@@ -189,3 +249,48 @@ func _update_stats() -> void:
 	var b: Dictionary = bodies[selected]
 	info_label.text = "%s #%d\n质量 %s kg\n半径 %.3f km\n密度 %.1f kg/m³" % [b.name,b.id,_scientific(b.mass),b.radius/1000.0,b.density]
 	stats_label.text = "%d 个独立物理对象\n%d FPS · %.3f ms / 物理回调\n模拟时间 %.2f s\n动量残差 %s kg·m/s" % [bodies.size(),Engine.get_frames_per_second(),diagnostic.physics_ms,diagnostic.time,_scientific(diagnostic.momentum_residual)]
+
+func _apply_damage(event: Dictionary) -> void:
+	var id: int = event.survivor
+	if not event.rocky or id == 0 or not registry.has(id) or event.crater_depth_m <= 0: return
+	var surface: MeshInstance3D = earth if id == 1 else registry[id]
+	if not original_surfaces.has(id): original_surfaces[id] = surface.mesh
+	if not damage.has(id): damage[id] = load("res://scripts/collision/surface_damage.gd").new()
+	var radius := 1.0
+	for body in bodies:
+		if body.id == id: radius = body.radius
+	var normal_data: PackedFloat64Array = event.normal
+	var world_direction := Vector3(normal_data[0],normal_data[1],normal_data[2])
+	var local_direction := surface.global_basis.inverse()*world_direction
+	scar_id = id
+	scar_direction = local_direction.normalized()
+	scar_width = event.crater_radius_m/units
+	inspect_button.disabled = false
+	damage[id].apply(surface,local_direction,event.crater_radius_m/radius,event.crater_depth_m/radius)
+	print("DAMAGE id=",id," direction=",local_direction," displacement=",damage[id].last_max_displacement)
+	var mat := surface.material_override as ShaderMaterial
+	if id == 2 and mat == null:
+		var rock := surface.material_override as StandardMaterial3D
+		original_moon_material = rock
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://shaders/impacted_rock.gdshader")
+		mat.set_shader_parameter("albedo_map",rock.albedo_texture)
+		surface.material_override = mat
+	if mat != null and id in [1,2]:
+		mat.set_shader_parameter("scar_axis",scar_direction)
+		mat.set_shader_parameter("scar_cosine",cos(event.crater_radius_m/radius))
+		glow_materials[id] = {"mat":mat,"time":event.time,"intensity":clampf(log(1.0+event.energy/1e23)/5.0,0.0,1.4)}
+
+func _view_impact() -> void:
+	if not registry.has(scar_id): return
+	for i in range(bodies.size()):
+		if bodies[i].id != scar_id: continue
+		_focus(i)
+		selector.select(i)
+		var surface: MeshInstance3D = earth if scar_id == 1 else registry[scar_id]
+		var normal := (surface.global_basis*scar_direction).normalized()
+		var radius: float = bodies[i].radius/units
+		camera.yaw = atan2(normal.x,normal.z)+0.23
+		camera.pitch = clampf(asin(normal.y)+0.12,-1.48,1.48)
+		camera.focus_point(normal*radius,maxf(scar_width*4.5,0.1*radius),0.01)
+		break

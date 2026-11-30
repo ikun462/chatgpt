@@ -1,0 +1,50 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+first_scan_filesystem: begin: Project initialization steps: 5
+	first_scan_filesystem: step 0: Scanning file structure...
+	first_scan_filesystem: step 1: Loading global class names...
+	first_scan_filesystem: step 2: Verifying GDExtensions...
+	first_scan_filesystem: step 3: Creating autoload scripts...
+	first_scan_filesystem: step 4: Initializing plugins...
+	first_scan_filesystem: step 5: Starting file scan...
+first_scan_filesystem: end
+savepack: begin: Packing steps: 102
+	savepack: step 2: Storing File: res://.godot/imported/earth_clouds.png-1e485d8be3a60cc8377a0fa46d97fc85.ctex
+	savepack: step 2: Storing File: res://assets/earth_clouds.png.import
+	savepack: step 7: Storing File: res://.godot/imported/earth_day.jpg-7988d43b6e247bca0b1528801cbb73e3.ctex
+	savepack: step 7: Storing File: res://assets/earth_day.jpg.import
+	savepack: step 13: Storing File: res://.godot/imported/earth_night.jpg-90f8323f9cb2e50aaa2e810136e49d96.ctex
+	savepack: step 13: Storing File: res://assets/earth_night.jpg.import
+	savepack: step 18: Storing File: res://.godot/imported/moon.jpg-e6511db3b61c0eef123b6dd81327f77e.ctex
+	savepack: step 18: Storing File: res://assets/moon.jpg.import
+	savepack: step 24: Storing File: res://.godot/imported/NotoSansSC.otf-e1e6b706d3a21fb4947a1a40db4293e5.fontdata
+	savepack: step 24: Storing File: res://assets/NotoSansSC.otf.import
+	savepack: step 29: Storing File: res://bin/solar_physics.gdextension
+	savepack: step 35: Storing File: res://.godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn
+	savepack: step 40: Storing File: res://.godot/exported/133200997/export-031d52602055f6a1e73dd63bee38ddbc-stage2.scn
+	savepack: step 46: Storing File: res://scripts/collision/surface_damage.gdc
+	savepack: step 52: Storing File: res://scripts/camera.gdc
+	savepack: step 57: Storing File: res://scripts/main.gdc
+	savepack: step 63: Storing File: res://scripts/stage2.gdc
+	savepack: step 68: Storing File: res://shaders/stars.gdshader
+	savepack: step 74: Storing File: res://scripts/test_m1.gdc
+	savepack: step 79: Storing File: res://scripts/test_stage2.gdc
+	savepack: step 85: Storing File: res://shaders/atmosphere.gdshader
+	savepack: step 90: Storing File: res://shaders/clouds.gdshader
+	savepack: step 96: Storing File: res://shaders/earth.gdshader
+	savepack: step 96: Storing File: res://scenes/main.tscn.remap
+	savepack: step 96: Storing File: res://scenes/stage2.tscn.remap
+	savepack: step 96: Storing File: res://scripts/collision/surface_damage.gd.remap
+	savepack: step 96: Storing File: res://scripts/camera.gd.remap
+	savepack: step 96: Storing File: res://scripts/main.gd.remap
+	savepack: step 96: Storing File: res://scripts/stage2.gd.remap
+	savepack: step 96: Storing File: res://scripts/test_m1.gd.remap
+	savepack: step 96: Storing File: res://scripts/test_stage2.gd.remap
+	savepack: step 96: Storing File: res://.godot/global_script_class_cache.cfg
+	savepack: step 96: Storing File: res://.godot/uid_cache.bin
+	savepack: step 96: Storing File: res://.godot/extension_list.cfg
+	savepack: step 96: Storing File: res://project.binary
+savepack: end
+loading_editor_layout: begin: Loading editor steps: 5
+	loading_editor_layout: step 0: Loading editor layout...
+loading_editor_layout: end

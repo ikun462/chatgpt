@@ -15,6 +15,8 @@ Invoke-Checked 'cmake' @('--build',"$ProjectRoot/build/windows",'--config','Rele
 Invoke-Checked 'ctest' @('--test-dir',"$ProjectRoot/build/windows",'-C','Release','--output-on-failure','-V')
 Invoke-Checked $GodotPath @('--headless','--path',"$ProjectRoot/godot",'--editor','--import')
 Invoke-Checked $GodotPath @('--headless','--path',"$ProjectRoot/godot",'--script','res://scripts/test_extension.gd')
+Invoke-Checked $GodotPath @('--headless','--path',"$ProjectRoot/godot",'--script','res://scripts/test_stage2.gd')
+Invoke-Checked $GodotPath @('--headless','--path',"$ProjectRoot/godot",'--script','res://scripts/test_m1.gd')
 if ($Export) {
     New-Item -ItemType Directory -Force -Path "$ProjectRoot/dist/windows" | Out-Null
     Invoke-Checked $GodotPath @('--headless','--path',"$ProjectRoot/godot",'--export-release','Windows Desktop')

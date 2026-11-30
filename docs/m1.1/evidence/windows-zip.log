@@ -1,0 +1,13 @@
+Archive:  /workspace/work/solar/deliverables/M1.1/SolarSandbox-M1.1-Windows-x64.zip
+    testing: ASSETS.md                OK
+    testing: SolarSandbox-M1.1.exe    OK
+    testing: SolarSandbox-M1.1.pck    OK
+    testing: 运行说明.txt         OK
+    testing: licenses/                OK
+    testing: licenses/Noto-CJK.txt    OK
+    testing: licenses/Godot-third-party.txt   OK
+    testing: licenses/godot-cpp-MIT.txt   OK
+    testing: licenses/Godot-MIT.txt   OK
+    testing: LICENSE                  OK
+    testing: solar_physics.dll        OK
+No errors detected in compressed data of /workspace/work/solar/deliverables/M1.1/SolarSandbox-M1.1-Windows-x64.zip.
