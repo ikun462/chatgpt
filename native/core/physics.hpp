@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include <vector>
+#include <functional>
 #include <string>
 
 namespace solar {
@@ -30,6 +31,7 @@ struct Body {
     Vec3 spin_angular_momentum;
     Material material=Material::Rock;
     double strength=1e5; // J/kg phenomenological disruption strength
+    double binding_correction=0; // J, stratified core relative to a homogeneous sphere
     double density() const { return mass/(4.0/3.0*PI*radius*radius*radius); }
 };
 struct Diagnostics {
@@ -46,7 +48,7 @@ struct CollisionEvent {
     Vec3 contact, normal;
     double impact_parameter=0, crater_radius=0, crater_depth=0;
     double kinetic_before=0, kinetic_after=0, rotation_before=0, rotation_after=0;
-    double potential_before=0, potential_after=0, unresolved_internal=0, ejecta_kinetic=0;
+    double potential_before=0, potential_after=0, unresolved_internal=0, ejecta_kinetic=0, dissipated=0;
     std::string outcome="merge";
     bool rocky=false;
 };
@@ -64,6 +66,7 @@ class System {
     void resolve(size_t first, size_t second);
     void accelerations(const std::vector<Body>& state, std::vector<Vec3>& out) const;
 public:
+    std::function<void(const CollisionEvent&, const std::vector<Body>&, const std::vector<Body>&)> contact_observer;
     void set_bodies(std::vector<Body> bodies);
     void reset_earth_moon();
     void reset_solar_system();

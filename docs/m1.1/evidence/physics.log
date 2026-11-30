@@ -1,0 +1,12 @@
+A t=290.472 outcome=merge n=0 Eimpact=4.97894e+25 K=4.97894e+25->5.35798e+18 spin=0->0 U=-2.24206e+32->-2.24206e+32 dissipated=5.02758e+25 rel_mass=6.91721e-17 rel_P=0 rel_L=0 birth_max_km=0 outside_parents_km=0 dU_J=-4.86402e+23
+A first_remainder_max_m=3.74823e-05
+B t=39.9987 outcome=disruption n=500 Eimpact=5.626e+27 K=5.626e+27->1.1252e+27 spin=0->0 U=-5.67315e+24->-5.19132e+24 dissipated=4.50032e+27 rel_mass=0 rel_P=0 rel_L=0 birth_max_km=409.622 outside_parents_km=24.8401 dU_J=4.81832e+23
+B first_remainder_max_m=6.40711
+C t=196.796 outcome=partial_ejection n=500 Eimpact=3.32082e+25 K=3.32086e+25->5.43012e+24 spin=0->4.36474e+20 U=-1.24385e+29->-1.24385e+29 dissipated=2.76398e+25 rel_mass=-2.49909e-17 rel_P=2.7048e-15 rel_L=4.90626e-15 birth_max_km=132.58 outside_parents_km=32.5798 dU_J=1.38242e+23
+C first_remainder_max_m=8.47641
+55.8x t=49.0258 outcome=disruption n=500 Eimpact=5.62603e+27 K=5.62603e+27->2.81885e+27 spin=0->1.30382e+25 U=-5.67315e+24->-5.19132e+24 dissipated=2.79366e+27 rel_mass=0 rel_P=3.37152e-18 rel_L=9.96812e-16 birth_max_km=409.622 outside_parents_km=24.8401 dU_J=4.81832e+23
+55.8x first_remainder_max_m=634.787
+grazing t=63.9795 outcome=disruption n=500 Eimpact=5.62605e+27 K=5.62605e+27->4.10609e+27 spin=0->2.29479e+25 U=-5.67315e+24->-5.19132e+24 dissipated=1.49653e+27 rel_mass=0 rel_P=1.43462e-17 rel_L=7.03625e-16 birth_max_km=409.622 outside_parents_km=24.8401 dU_J=4.81832e+23
+grazing first_remainder_max_m=213.922
+unequal t=43.5716 outcome=disruption n=500 Eimpact=2.25025e+27 K=3.51588e+27->1.88812e+27 spin=0->1.48346e+24 U=-2.54458e+24->-2.02786e+24 dissipated=1.62575e+27 rel_mass=0 rel_P=1.43174e-15 rel_L=1.17469e-16 birth_max_km=529.054 outside_parents_km=130.23 dU_J=5.16716e+23
+unequal first_remainder_max_m=238.226

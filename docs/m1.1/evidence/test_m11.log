@@ -1,0 +1,11 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+hits=1 min radius ratio=0.92784196138382
+hits=5 min radius ratio=0.84246253967285
+hits=20 min radius ratio=0.83999997377396
+hits=25 min radius ratio=0.83999997377396
+DAMAGE id=1 direction=(0.917477, 0.397789, 0.0) displacement=0.08049484345449
+scene=4 focus=(6.371001, 0.0, 0.0) rate=100.0
+DAMAGE id=2 direction=(0.790737, 0.612156, 0.0) displacement=0.07000176619377
+scene=6 focus=(1.373821, 1.063554, 0.0) rate=100.0
+M11_GODOT errors=0

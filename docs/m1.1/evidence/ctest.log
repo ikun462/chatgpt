@@ -1,0 +1,67 @@
+UpdateCTestConfiguration  from :/workspace/work/ext/DartConfiguration.tcl
+Parse Config file:/workspace/work/ext/DartConfiguration.tcl
+Test project /workspace/work/ext
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: physics_validation
+
+1: Test command: /workspace/work/ext/physics_tests
+1: Working Directory: /workspace/work/ext
+1: Test timeout computed to be: 1500
+1: 20 orbits dt=300s: max relative energy=3.58139333173e-08, momentum=5.72036884972e-14, angular momentum=4.96164184739e-14, radius=[363296440.008,405503699.524] m
+1: Kepler reference position errors (m), dt=7200/3600/1800: 99929.4408256, 24984.0899705, 6246.13064244; ratios 3.99972306151, 3.99993074123
+1: 4 massive bodies: conservation passed
+1: Input validation and swept-contact rollback passed
+1: Mass edit trajectory difference after 6000s: 54367.9668722 m
+1: ALL PHYSICS TESTS PASSED
+1/4 Test #1: physics_validation ...............   Passed    0.02 sec
+test 2
+    Start 2: m11_validation
+
+2: Test command: /workspace/work/ext/m11_tests
+2: Working Directory: /workspace/work/ext
+2: Test timeout computed to be: 1500
+2: A t=290.472 outcome=merge n=0 Eimpact=4.97894e+25 K=4.97894e+25->5.35798e+18 spin=0->0 U=-2.24206e+32->-2.24206e+32 dissipated=5.02758e+25 rel_mass=6.91721e-17 rel_P=0 rel_L=0 birth_max_km=0 outside_parents_km=0 dU_J=-4.86402e+23
+2: A first_remainder_max_m=3.74823e-05
+2: B t=39.9987 outcome=disruption n=500 Eimpact=5.626e+27 K=5.626e+27->1.1252e+27 spin=0->0 U=-5.67315e+24->-5.19132e+24 dissipated=4.50032e+27 rel_mass=0 rel_P=0 rel_L=0 birth_max_km=409.622 outside_parents_km=24.8401 dU_J=4.81832e+23
+2: B first_remainder_max_m=6.40711
+2: C t=196.796 outcome=partial_ejection n=500 Eimpact=3.32082e+25 K=3.32086e+25->5.43012e+24 spin=0->4.36474e+20 U=-1.24385e+29->-1.24385e+29 dissipated=2.76398e+25 rel_mass=-2.49909e-17 rel_P=2.7048e-15 rel_L=4.90626e-15 birth_max_km=132.58 outside_parents_km=32.5798 dU_J=1.38242e+23
+2: C first_remainder_max_m=8.47641
+2: 55.8x t=49.0258 outcome=disruption n=500 Eimpact=5.62603e+27 K=5.62603e+27->2.81885e+27 spin=0->1.30382e+25 U=-5.67315e+24->-5.19132e+24 dissipated=2.79366e+27 rel_mass=0 rel_P=3.37152e-18 rel_L=9.96812e-16 birth_max_km=409.622 outside_parents_km=24.8401 dU_J=4.81832e+23
+2: 55.8x first_remainder_max_m=634.787
+2: grazing t=63.9795 outcome=disruption n=500 Eimpact=5.62605e+27 K=5.62605e+27->4.10609e+27 spin=0->2.29479e+25 U=-5.67315e+24->-5.19132e+24 dissipated=1.49653e+27 rel_mass=0 rel_P=1.43462e-17 rel_L=7.03625e-16 birth_max_km=409.622 outside_parents_km=24.8401 dU_J=4.81832e+23
+2: grazing first_remainder_max_m=213.922
+2: unequal t=43.5716 outcome=disruption n=500 Eimpact=2.25025e+27 K=3.51588e+27->1.88812e+27 spin=0->1.48346e+24 U=-2.54458e+24->-2.02786e+24 dissipated=1.62575e+27 rel_mass=0 rel_P=1.43174e-15 rel_L=1.17469e-16 birth_max_km=529.054 outside_parents_km=130.23 dU_J=5.16716e+23
+2: unequal first_remainder_max_m=238.226
+2/4 Test #2: m11_validation ...................   Passed    0.39 sec
+test 3
+    Start 3: m1_validation
+
+3: Test command: /workspace/work/ext/m1_tests
+3: Working Directory: /workspace/work/ext
+3: Test timeout computed to be: 1500
+3: scene=4 b=0 crater_m=448642 ejecta=0 signed_unresolved_J=5.02758e+25
+3: scene=5 b=0 crater_m=64000 ejecta=500 signed_unresolved_J=4.50032e+27
+3: scene=6 b=0.604116 crater_m=398042 ejecta=500 signed_unresolved_J=2.76398e+25
+3: M1_CORE_PASSED
+3/4 Test #3: m1_validation ....................   Passed    0.05 sec
+test 4
+    Start 4: collision_validation
+
+4: Test command: /workspace/work/ext/collision_tests
+4: Working Directory: /workspace/work/ext
+4: Test timeout computed to be: 1500
+4: fragments=100 full_pair_gravity_and_contacts_ms_per_step=0.0762333
+4: fragments=500 full_pair_gravity_and_contacts_ms_per_step=1.71319
+4: fragments=1000 full_pair_gravity_and_contacts_ms_per_step=8.02683
+4: STAGE2 CORE PASSED
+4/4 Test #4: collision_validation .............   Passed    1.01 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   1.47 sec

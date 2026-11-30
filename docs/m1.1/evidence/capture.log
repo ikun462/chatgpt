@@ -1,0 +1,84 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+DAMAGE id=1 direction=(0.917477, 0.397789, 0.0) displacement=0.08049484345449
+capture 4 0 t=284.999999999996 events=0
+capture 4 1 t=285.499999999996 events=0
+capture 4 2 t=285.999999999997 events=0
+capture 4 3 t=286.499999999997 events=0
+capture 4 4 t=286.999999999997 events=0
+capture 4 5 t=287.499999999997 events=0
+capture 4 6 t=287.999999999997 events=0
+capture 4 7 t=288.499999999997 events=0
+capture 4 8 t=288.999999999997 events=0
+capture 4 9 t=289.499999999997 events=0
+capture 4 10 t=289.999999999997 events=0
+DAMAGE id=1 direction=(0.917477, 0.397789, 0.0) displacement=0.08049484345449
+capture 4 11 t=290.499999999997 events=1
+capture 4 12 t=290.999999999998 events=1
+capture 4 13 t=291.499999999998 events=1
+capture 4 14 t=291.999999999998 events=1
+capture 4 15 t=292.499999999998 events=1
+capture 4 16 t=292.999999999998 events=1
+capture 4 17 t=293.499999999998 events=1
+capture 4 18 t=293.999999999998 events=1
+capture 4 19 t=294.499999999998 events=1
+capture 4 20 t=294.999999999999 events=1
+capture 4 21 t=295.499999999999 events=1
+capture 4 22 t=295.999999999999 events=1
+capture 4 23 t=296.499999999999 events=1
+capture 4 24 t=296.999999999999 events=1
+capture 5 0 t=34.5000000000002 events=0
+capture 5 1 t=35.0000000000002 events=0
+capture 5 2 t=35.5000000000002 events=0
+capture 5 3 t=36.0000000000002 events=0
+capture 5 4 t=36.5000000000002 events=0
+capture 5 5 t=37.0000000000003 events=0
+capture 5 6 t=37.5000000000003 events=0
+capture 5 7 t=38.0000000000003 events=0
+capture 5 8 t=38.5000000000003 events=0
+capture 5 9 t=39.0000000000003 events=0
+capture 5 10 t=39.5000000000003 events=0
+capture 5 11 t=40.0000000000003 events=1
+capture 5 12 t=40.5000000000003 events=1
+capture 5 13 t=41.0000000000003 events=1
+capture 5 14 t=41.5000000000003 events=1
+capture 5 15 t=42.0000000000003 events=1
+capture 5 16 t=42.5000000000003 events=1
+capture 5 17 t=43.0000000000003 events=1
+capture 5 18 t=43.5000000000003 events=1
+capture 5 19 t=44.0000000000004 events=1
+capture 5 20 t=44.5000000000004 events=1
+capture 5 21 t=45.0000000000004 events=1
+capture 5 22 t=45.5000000000004 events=1
+capture 5 23 t=46.0000000000004 events=1
+capture 5 24 t=46.5000000000004 events=1
+DAMAGE id=2 direction=(0.790737, 0.612156, 0.0) displacement=0.07000176619377
+capture 6 0 t=191.299999999993 events=0
+capture 6 1 t=191.799999999993 events=0
+capture 6 2 t=192.299999999993 events=0
+capture 6 3 t=192.799999999993 events=0
+capture 6 4 t=193.299999999993 events=0
+capture 6 5 t=193.799999999993 events=0
+capture 6 6 t=194.299999999993 events=0
+capture 6 7 t=194.799999999993 events=0
+capture 6 8 t=195.299999999993 events=0
+capture 6 9 t=195.799999999993 events=0
+capture 6 10 t=196.299999999993 events=0
+DAMAGE id=2 direction=(0.790737, 0.612156, 0.0) displacement=0.07000176619377
+capture 6 11 t=196.799999999993 events=1
+capture 6 12 t=197.299999999993 events=1
+capture 6 13 t=197.799999999993 events=1
+capture 6 14 t=198.299999999993 events=1
+capture 6 15 t=198.799999999993 events=1
+capture 6 16 t=199.299999999993 events=1
+capture 6 17 t=199.799999999993 events=1
+capture 6 18 t=200.299999999993 events=1
+capture 6 19 t=200.799999999993 events=1
+capture 6 20 t=201.299999999993 events=1
+capture 6 21 t=201.799999999993 events=1
+capture 6 22 t=202.299999999993 events=1
+capture 6 23 t=202.799999999993 events=1
+capture 6 24 t=203.299999999993 events=1

@@ -74,7 +74,7 @@ bool System::step_impl(double dt) {
         const double radius=bodies_[i].radius+bodies_[j].radius;
         const double a=delta.dot(delta), b=start.dot(delta), c=start.dot(start)-radius*radius;
         double fraction=2;
-        if(c<=0) fraction=0;
+        if(c<=0 && b<0) fraction=0;
         else if(a>0 && b<0 && b*b-a*c>=0)
             fraction=c/(-b+std::sqrt(b*b-a*c));
         if(fraction>=0 && fraction<=1 && fraction<earliest) {

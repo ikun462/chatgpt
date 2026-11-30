@@ -113,7 +113,7 @@ Array SolarSimulation::get_collision_events() const {
         d["kinetic_before"]=e.kinetic_before;d["kinetic_after"]=e.kinetic_after;
         d["rotation_before"]=e.rotation_before;d["rotation_after"]=e.rotation_after;
         d["potential_before"]=e.potential_before;d["potential_after"]=e.potential_after;
-        d["unresolved_internal"]=e.unresolved_internal;d["ejecta_kinetic"]=e.ejecta_kinetic;
+        d["dissipated_J"]=e.dissipated;d["unresolved_internal"]=e.unresolved_internal;d["ejecta_kinetic"]=e.ejecta_kinetic;
         result.push_back(d);
     }
     return result;

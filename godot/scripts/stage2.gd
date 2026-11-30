@@ -1,9 +1,17 @@
 extends "res://scripts/main.gd"
 
 var damage: Dictionary = {}
+var original_moon_material: Material
 var original_surfaces: Dictionary = {}
 var registry: Dictionary = {}
 var selector: OptionButton
+const RATES := [1.0,10.0,100.0,1000.0,3600.0,86400.0]
+var rates: OptionButton
+var inspect_button: Button
+var scar_id := 0
+var scar_direction := Vector3.ZERO
+var glow_materials: Dictionary = {}
+var scar_width := 0.0
 var events_label: Label
 var speed_input: SpinBox
 var fragments_input: OptionButton
@@ -80,11 +88,13 @@ func _build_ui() -> void:
 	box.add_child(selector)
 	pause_button = _button("暂停", _toggle_pause)
 	box.add_child(pause_button)
-	var rates := OptionButton.new()
-	for text in ["×1","×10","×100","×1000","×86400"]:
-		rates.add_item(text)
-	rates.item_selected.connect(func(index: int): time_scale = [1.0,10.0,100.0,1000.0,86400.0][index])
+	rates = OptionButton.new()
+	for rate in RATES:
+		rates.add_item("×%d" % int(rate))
+	rates.item_selected.connect(func(index: int): time_scale = RATES[index])
 	box.add_child(rates)
+	inspect_button = _button("查看撞击点", _view_impact)
+	box.add_child(inspect_button)
 	box.add_child(_button("返回第一阶段地月实验室", func(): get_tree().change_scene_to_file("res://scenes/main.tscn")))
 	info_label = _label("",16)
 	box.add_child(info_label)
@@ -98,8 +108,8 @@ func _build_ui() -> void:
 	root.add_child(status_label)
 
 func _load_experiment(index: int) -> void:
-	if index != scenario and index < 3:
-		speed_input.value = [1000.0,8000.0,25000.0][index]
+	if index != scenario and index != 3:
+		speed_input.value = [1000.0,8000.0,25000.0,0.0,8000.0,15000.0,8000.0][index]
 	scenario = index
 	units = 1000.0 if index == 0 else METERS_PER_UNIT
 	var speed: float = speed_input.value
@@ -107,10 +117,19 @@ func _load_experiment(index: int) -> void:
 		if registry.has(id):
 			var surface: MeshInstance3D = earth if id == 1 else registry[id]
 			surface.mesh = original_surfaces[id]
+	for id in glow_materials:
+		glow_materials[id].mat.set_shader_parameter("impact_heat",0.0)
+	glow_materials.clear()
+	if original_moon_material != null: moon.material_override = original_moon_material
+	events_label.text = ""
 	damage.clear()
+	original_surfaces.clear()
+	scar_id = 0
+	inspect_button.disabled = true
 	sim.load_scenario(index,speed,[100,500,1000][fragments_input.selected])
 	sim.set_fixed_step(60.0 if index == 3 else 0.1)
 	time_scale = 3600.0 if index == 3 else 1.0 if index == 0 else 100.0
+	rates.select(RATES.find(time_scale))
 	paused = false
 	event_count = 0
 	pause_button.text = "暂停"
@@ -155,6 +174,7 @@ func _sync_registry() -> void:
 			registry.erase(id)
 	earth_axis.visible = alive.has(1)
 	moon.visible = alive.has(2)
+	if not alive.has(scar_id): inspect_button.disabled = true
 	if not alive.has(selected_id):
 		selected_id = bodies[0].id
 	selector.clear()
@@ -177,7 +197,9 @@ func _physics_process(delta: float) -> void:
 	if events.size() != event_count or selector.item_count != bodies.size():
 		_sync_registry()
 		for e in events.slice(event_count): _apply_damage(e)
-		if events.size() > event_count:
+		if scar_id and registry.has(scar_id) and events.size() > event_count:
+			_view_impact()
+		elif events.size() > event_count:
 			camera.focus_point(Vector3.ZERO,40.0 if scenario == 0 else camera.distance,0.1)
 		event_count = events.size()
 	if not events.is_empty():
@@ -194,6 +216,9 @@ func _process(delta: float) -> void:
 		node.position = positions[i]
 		var base := RADII[0] if b.id == 1 else RADII[1] if b.id == 2 else 1.0
 		node.scale = Vector3.ONE * (b.radius / units / base)
+	for id in glow_materials:
+		var glow: Dictionary = glow_materials[id]
+		glow.mat.set_shader_parameter("impact_heat",glow.intensity*exp(-maxf(0,diagnostic.time-glow.time)/90.0))
 	orbit_root.visible = false
 	history_root.visible = false
 	ui_elapsed += delta
@@ -213,6 +238,7 @@ func _focus(index: int) -> void:
 	selected_id = bodies[selected].id
 	var radius: float = bodies[selected].radius / units
 	camera.focus_point(Vector3.ZERO,maxf(radius*8,15.0 if scenario==0 else 20.0),maxf(radius*1.1,0.01))
+	if scenario == 5: camera.focus_point(Vector3.ZERO,1.9,0.01)
 	camera.far = 12000.0
 
 func _refresh_prediction() -> void:
@@ -236,8 +262,35 @@ func _apply_damage(event: Dictionary) -> void:
 	var normal_data: PackedFloat64Array = event.normal
 	var world_direction := Vector3(normal_data[0],normal_data[1],normal_data[2])
 	var local_direction := surface.global_basis.inverse()*world_direction
+	scar_id = id
+	scar_direction = local_direction.normalized()
+	scar_width = event.crater_radius_m/units
+	inspect_button.disabled = false
 	damage[id].apply(surface,local_direction,event.crater_radius_m/radius,event.crater_depth_m/radius)
 	print("DAMAGE id=",id," direction=",local_direction," displacement=",damage[id].last_max_displacement)
-	if id == 2:
-		var material: StandardMaterial3D = surface.material_override
-		material.vertex_color_use_as_albedo = true
+	var mat := surface.material_override as ShaderMaterial
+	if id == 2 and mat == null:
+		var rock := surface.material_override as StandardMaterial3D
+		original_moon_material = rock
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://shaders/impacted_rock.gdshader")
+		mat.set_shader_parameter("albedo_map",rock.albedo_texture)
+		surface.material_override = mat
+	if mat != null and id in [1,2]:
+		mat.set_shader_parameter("scar_axis",scar_direction)
+		mat.set_shader_parameter("scar_cosine",cos(event.crater_radius_m/radius))
+		glow_materials[id] = {"mat":mat,"time":event.time,"intensity":clampf(log(1.0+event.energy/1e23)/5.0,0.0,1.4)}
+
+func _view_impact() -> void:
+	if not registry.has(scar_id): return
+	for i in range(bodies.size()):
+		if bodies[i].id != scar_id: continue
+		_focus(i)
+		selector.select(i)
+		var surface: MeshInstance3D = earth if scar_id == 1 else registry[scar_id]
+		var normal := (surface.global_basis*scar_direction).normalized()
+		var radius: float = bodies[i].radius/units
+		camera.yaw = atan2(normal.x,normal.z)+0.23
+		camera.pitch = clampf(asin(normal.y)+0.12,-1.48,1.48)
+		camera.focus_point(normal*radius,maxf(scar_width*4.5,0.1*radius),0.01)
+		break
