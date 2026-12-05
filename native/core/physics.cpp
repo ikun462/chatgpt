@@ -17,6 +17,26 @@ void System::set_bodies(std::vector<Body> bodies) {
     for(size_t i=0;i<bodies.size();++i) for(size_t j=i+1;j<bodies.size();++j)
         if((bodies[i].position-bodies[j].position).norm()<=bodies[i].radius+bodies[j].radius)
             throw std::invalid_argument("Initial bodies overlap");
+    radiation_=0;
+    for(auto& b:bodies)if(b.contents.empty() && b.material==Material::Rock){
+        // Thin-shell midpoint approximation to hydrostatic overburden.
+        const bool differentiated=b.mass>=1e22;
+        double pressure=0, outer=b.radius, enclosed=b.mass;
+        const double fractions[]={0.005,0.67,0.305,0.02};
+        double volume=0;
+        for(int i=0;i<4;++i)volume+=fractions[i]/substance(Layer(i)).rho;
+        for(int i=0;i<(differentiated?4:1);++i){
+            auto layer=Layer(i);auto s=substance(layer);
+            double m=b.mass*(differentiated?fractions[i]:1);
+            double inner=b.radius*std::cbrt(std::max(0.,std::pow(outer/b.radius,3)-(differentiated?fractions[i]/(s.rho*volume):1)));
+            double mid=(inner+outer)*0.5, rho=m/(4*PI/3*(std::pow(outer,3)-std::pow(inner,3)));
+            double dp=G*(enclosed-0.5*m)/(mid*mid)*rho*(outer-inner);
+            double temperature[]={300,1400,4500,4900};
+            double h=s.cp*temperature[i]+(i==2?s.fusion:0);
+            b.contents.push_back({b.id,layer,m,m*0.01,h,h,pressure+dp*0.5});
+            outer=inner;enclosed-=m;pressure+=dp;
+        }
+    }
     next_id_=1; for(const auto& b:bodies) next_id_=std::max(next_id_,b.id+1);
     events_.clear();
     bodies_=std::move(bodies); trial_=bodies_;
@@ -24,7 +44,8 @@ void System::set_bodies(std::vector<Body> bodies) {
 }
 void System::set_mass(uint64_t id, double mass) {
     if(!std::isfinite(mass)||mass<=0) throw std::invalid_argument("Mass must be positive and finite");
-    for(size_t i=0;i<bodies_.size();++i) if(bodies_[i].id==id) { bodies_[i].mass=mass;  return; }
+    for(size_t i=0;i<bodies_.size();++i) if(bodies_[i].id==id) { for(auto& p:bodies_[i].contents){p.mass*=mass/bodies_[i].mass;p.skin_mass*=mass/bodies_[i].mass;}
+        bodies_[i].mass=mass;  return; }
     throw std::invalid_argument("Unknown body ID");
 }
 void System::reset_earth_moon() {
@@ -91,6 +112,7 @@ bool System::step_impl(double dt) {
         accelerations(bodies_,a1_);
         for(size_t k=0;k<bodies_.size();++k) bodies_[k].velocity+=a1_[k]*(0.5*dt*earliest);
         time_+=dt*earliest;
+        cool_surfaces(dt*earliest);
         resolve(first,second);
         const double remaining=dt*(1-earliest);
         if(remaining>dt*1e-12) return step_impl(remaining);
@@ -102,8 +124,19 @@ bool System::step_impl(double dt) {
         if(!trial_[i].position.finite()||!trial_[i].velocity.finite())
             throw std::runtime_error("Non-finite integration state");
     }
-    bodies_.swap(trial_); time_+=dt;
+    bodies_.swap(trial_); cool_surfaces(dt); time_+=dt;
     return true;
+}
+void System::cool_surfaces(double dt){
+    if(dt<=0)return;
+    for(auto& b:bodies_)if(b.exposed){
+        double area=4*PI*b.radius*b.radius;
+        for(auto& p:b.contents){
+            double surface=area*(p.mass/b.mass);
+            double depth=p.skin_mass/(surface*b.density());
+            radiation_+=cool(p,surface,dt,depth);
+        }
+    }
 }
 Diagnostics System::diagnostics() const {
     Diagnostics d; double mass=0;
