@@ -5,7 +5,7 @@
 #include <map>
 using namespace godot;
 namespace {
-using Key=std::array<int,3>;
+using GridIndex=std::array<int,3>;
 struct Sample{float field=0,heat=0;};
 struct Vertex{Vector3 p;float t;};
 }
@@ -16,8 +16,8 @@ Array SolarSimulation::get_melt_surface(int origin,double units)const {
     double cell=0;
     for(auto& b:bodies)if(b.fragment)cell=std::max(cell,b.radius*0.58);
     if(cell<=0)return data;
-    std::map<Key,Sample> grid;
-    for(auto& b:bodies)if(b.fragment && b.exposed){
+    std::map<GridIndex,Sample> grid;
+    for(auto& b:bodies)if(b.fragment && b.exposed && b.radius>=0.1){
         double melt=0,temp=0;
         for(auto& p:b.contents){auto s=solar::phase(p.layer,p.skin_h);melt+=p.mass*s.liquid/b.mass;temp+=p.mass*s.temperature/b.mass;}
         if(melt<0.18)continue;
@@ -35,14 +35,14 @@ Array SolarSimulation::get_melt_surface(int origin,double units)const {
     }
     constexpr float iso=0.29f;
     const int tetra[][4]={{0,1,3,7},{0,3,2,7},{0,2,6,7},{0,6,4,7},{0,4,5,7},{0,5,1,7}};
-    std::map<Key,bool> cubes;
+    std::map<GridIndex,bool> cubes;
     for(auto& item:grid)if(item.second.field>=iso)for(int i=0;i<8;++i)
         cubes[{item.first[0]-(i&1),item.first[1]-((i>>1)&1),item.first[2]-(i>>2)}]=true;
     auto emit=[&](Vertex p){points.push_back(p.p);colors.push_back(Color(std::clamp(p.t/5000.f,0.f,1.f),0,0));};
     for(auto& cube:cubes){
         Vertex v[8];float f[8];
         for(int i=0;i<8;++i){
-            Key key={cube.first[0]+(i&1),cube.first[1]+((i>>1)&1),cube.first[2]+(i>>2)};
+            GridIndex key={cube.first[0]+(i&1),cube.first[1]+((i>>1)&1),cube.first[2]+(i>>2)};
             auto it=grid.find(key);auto s=it==grid.end()?Sample{}:it->second;
             f[i]=s.field;v[i]={Vector3(key[0],key[1],key[2])*float(cell/units),s.field>0?s.heat/s.field:0};
         }

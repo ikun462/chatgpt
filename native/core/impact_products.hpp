@@ -23,6 +23,39 @@ inline std::vector<Vec3> birth_cells(size_t count, double radius, Vec3 axis, dou
     }
     return result;
 }
+// Place symmetric pairs tangent to existing finite parcels along low-discrepancy
+// rays. Select the most compact trial, allowing an oblate footprint at contact.
+inline std::vector<Vec3> pack_excavation(const std::vector<double>& sizes,double radius,Vec3 axis){
+    std::vector<Vec3> result(sizes.size());
+    std::vector<size_t> order;
+    for(size_t k=0;k<sizes.size();k+=2)order.push_back(k);
+    std::stable_sort(order.begin(),order.end(),[&](auto a,auto b){return sizes[a]>sizes[b];});
+    Vec3 u=axis.cross(std::abs(axis.y)<0.8?Vec3{0,1,0}:Vec3{1,0,0});u=u/u.norm();
+    Vec3 v=axis.cross(u);
+    for(size_t k=0;k<order.size();++k){
+        size_t id=order[k];double rad=radius*std::cbrt(sizes[id]);double best=1e100;
+        for(int trial=0;trial<28;++trial){
+            double z=(trial+0.5)/28,angle=2.39996323*(trial+29*k);
+            Vec3 n=axis*z+(u*std::cos(angle)+v*std::sin(angle))*std::sqrt(1-z*z);
+            double dist=rad*1.02;
+            for(size_t j=0;j<k;++j){
+                auto q=result[order[j]];double along=std::abs(q.dot(n));
+                double gap=(rad+radius*std::cbrt(sizes[order[j]]))*1.015;
+                double chord=gap*gap-(q.dot(q)-along*along);
+                if(chord>0)dist=std::max(dist,along+std::sqrt(chord));
+            }
+            double score=dist*(1+0.48*z*z+0.16*std::pow(n.dot(v),2));
+            if(score<best){best=score;result[id]=n*dist;result[id+1]=n*(-dist);}
+        }
+    }
+    // Resolve droplets at the free surface, where vacuum cooling applies.
+    if(sizes[0]<1e-8){
+        double extent=0;
+        for(size_t k=2;k<sizes.size();++k)extent=std::max(extent,std::abs(result[k].dot(u))+radius*std::cbrt(sizes[k]));
+        result[0]=u*(extent+0.08*radius);result[1]=result[0]*(-1);
+    }
+    return result;
+}
 // SPD combined parallel-axis and solid-sphere inertia tensor. Cholesky solve I*w=L.
 inline Vec3 angular_rate(const std::vector<Body>& products,Vec3 center,Vec3 L){
     double I[3][3]={},F[3][3]={};

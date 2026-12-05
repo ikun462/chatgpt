@@ -7,7 +7,17 @@ namespace solar {
 void System::set_bodies(std::vector<Body> bodies) {
     if(bodies.empty()) throw std::invalid_argument("At least one body is required");
     std::unordered_set<uint64_t> ids;
-    for(const auto& b:bodies) {
+    for(auto& b:bodies) {
+        if(!b.contents.empty()){
+            long double material_mass=0;
+            for(const auto& p:b.contents){
+                if(!std::isfinite(p.mass)||!std::isfinite(p.skin_mass)||!std::isfinite(p.interior_h)||!std::isfinite(p.skin_h)
+                   ||!std::isfinite(p.pressure)||p.mass<=0||p.skin_mass<=0||p.skin_mass>=p.mass||p.skin_h<0||p.interior_h<0||p.pressure<0)
+                    throw std::invalid_argument("Invalid thermal parcel");
+                material_mass+=p.mass;
+            }
+            if(std::abs(material_mass/b.mass-1)>1e-9)for(auto& p:b.contents){double scale=b.mass/material_mass;p.mass*=scale;p.skin_mass*=scale;p.emitted*=scale;}
+        }
         if(!ids.insert(b.id).second || !std::isfinite(b.mass) || b.mass<=0 ||
            !std::isfinite(b.radius) || b.radius<=0 || !std::isfinite(b.spin_period) ||
            b.spin_period==0 || !b.position.finite() || !b.velocity.finite() || !b.spin_angular_momentum.finite() ||

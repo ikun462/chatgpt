@@ -8,7 +8,7 @@ inline std::vector<Parcel> excavate(std::vector<Parcel>& layers,double requested
         if(requested<=0)break;
         double m=std::min(p.mass,requested);
         if(m<=0)continue;
-        auto q=p;q.mass=m;q.skin_mass=m*(p.skin_mass/p.mass);cut.push_back(q);
+        auto q=p;q.mass=m;q.skin_mass=m*(p.skin_mass/p.mass);q.emitted=p.emitted*(m/p.mass);p.emitted-=q.emitted;cut.push_back(q);
         p.skin_mass-=q.skin_mass;p.mass-=m;requested-=m;
     }
     layers.erase(std::remove_if(layers.begin(),layers.end(),[](auto& p){return p.mass<=0;}),layers.end());
@@ -23,6 +23,15 @@ inline void deposit_heat(std::vector<Body>& products,const Body& target,const Bo
     for(auto& b:products)if(b.id!=target.id)exported+=b.mass;
     if(!rebound){
         auto excavated=excavate(target_layers,std::max(0.,exported-shot.mass));
+        if(products.size()>2 && products[1].radius<0.1 && !excavated.empty()){
+            auto mantle=std::find_if(excavated.begin(),excavated.end(),[](const Parcel& p){return p.layer==Layer::Mantle;});
+            if(mantle!=excavated.end()){
+                double m=products[1].mass+products[2].mass;
+                auto sample=*mantle;sample.mass=m;sample.skin_mass=m*mantle->skin_mass/mantle->mass;
+                sample.emitted=mantle->emitted*(m/mantle->mass);mantle->emitted-=sample.emitted;
+                mantle->mass-=m;mantle->skin_mass-=sample.skin_mass;stream.insert(stream.begin(),sample);
+            }
+        }
         stream.insert(stream.end(),excavated.begin(),excavated.end());
         for(auto& b:products){
             if(b.id==target.id)b.contents=target_layers;
@@ -32,7 +41,7 @@ inline void deposit_heat(std::vector<Body>& products,const Body& target,const Bo
     }
     // Heat only a fraction of the dissipated work. Remaining work is unresolved
     // compaction/fracture. Acoustic impedance weights heating of exposed material.
-    const double coupled=dissipated*0.42;
+    const double coupled=dissipated*0.15;
     double weights=0;
     auto weight=[&](const Body& b,const Parcel& p){
         auto s=substance(p.layer);

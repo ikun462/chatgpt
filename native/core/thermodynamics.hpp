@@ -32,6 +32,7 @@ struct Parcel {
     uint64_t source;
     Layer layer;
     double mass, skin_mass, interior_h, skin_h, pressure;
+    double emitted=0;
     double heat()const{return (mass-skin_mass)*interior_h+skin_mass*skin_h;}
 };
 // Backward Euler solution of the monotone surface enthalpy equation.
@@ -53,6 +54,7 @@ inline double cool(Parcel& p,double area,double dt,double depth,double sky=1,dou
         if(mid+coeff*(T*T*T*T-env4)>h)hi=mid;else lo=mid;
     }
     p.skin_h=(lo+hi)*0.5;
-    return (h-p.skin_h)*p.skin_mass;
+    double emitted=(h-p.skin_h)*p.skin_mass;
+    p.emitted+=emitted;return emitted;
 }
 }

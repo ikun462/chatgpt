@@ -46,3 +46,10 @@ func apply(node: MeshInstance3D, direction: Vector3, angular_radius: float, rela
 	var deformed := ArrayMesh.new()
 	deformed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	node.mesh = deformed
+
+# Resolve gravitational relaxation of the flowing fraction on the same mesh.
+func relax(node: MeshInstance3D, factor: float) -> void:
+	for i in range(strain.size()):
+		strain[i]*=factor
+		gradient[i]*=factor
+	apply(node,Vector3.UP,0.002,0.0)

@@ -55,7 +55,7 @@ void System::resolve(size_t i,size_t j) {
     const double escape_squared=2*G*mass/(a.radius+b.radius);
     const double strength=(a.strength*a.mass+b.strength*b.mass)/mass;
     const bool disrupt=!a.fragment && !b.fragment && event.rocky &&
-        relative.dot(relative)>4*escape_squared && energy/(target.mass>10*projectile.mass?projectile.mass:mass)>strength &&
+        relative.dot(relative)>(projectile.mass>0.01*target.mass&&target.mass>10*projectile.mass?1.0:4.0)*escape_squared && energy/(target.mass>10*projectile.mass?projectile.mass:mass)>strength &&
         bodies_.size()+fragment_count_<=2102;
     if(disrupt) {
         const bool retain_primary=target.mass>10*projectile.mass;
@@ -73,9 +73,19 @@ void System::resolve(size_t i,size_t j) {
             sizes[k]=1+0.14*std::sin((k/2+1)*2.39996323);
             total+=sizes[k];
         }
+        bool differentiated_ejecta=retain_primary && target.contents.size()>=4 && excavation>target.contents.front().mass;
+        if(differentiated_ejecta){
+            // Resolve one antipodal pair at the droplet scale alongside bulk packets.
+            // Fixed physical diameter is a resolution choice, not a predicted size law.
+            double droplet_mass=(4*PI/3)*std::pow(0.018,3)*substance(Layer::Mantle).rho;
+            total-=sizes[0]+sizes[1];
+            sizes[0]=sizes[1]=droplet_mass*fragment_count_/ejecta_mass;
+            total+=sizes[0]+sizes[1];
+        }
         for(auto& x:sizes)x*=fragment_count_/total;
         double largest=radius*std::cbrt(*std::max_element(sizes.begin(),sizes.end()));
         auto cells=birth_cells(fragment_count_,largest,normal,retain_primary?0.0:std::min(a.radius,b.radius));
+        if(differentiated_ejecta)cells=pack_excavation(sizes,radius,normal);
         Vec3 cloud=center;
         if(retain_primary){
             merged.mass=mass-ejecta_mass;merged.radius=std::cbrt(volume-eject_volume);

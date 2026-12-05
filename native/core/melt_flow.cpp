@@ -45,6 +45,11 @@ void System::cool_surfaces(double dt){
         double impulse=dt*area*0.5*(u.stress+v.stress)*std::pow(1-d/h,2);
         if(budget<=0)continue;
         impulse=std::min(impulse,2*budget/(speed+std::sqrt(speed*speed+2*budget/reduced)));
+        // Pressure release cannot outrun the local acoustic rarefaction.
+        // This also prevents a coarse hot packet accelerating a tiny droplet
+        // by its entire thermal budget during one large orbital timestep.
+        double acoustic=std::sqrt(u.stress/a.density()+v.stress/b.density());
+        impulse=std::min(impulse,reduced*std::max(0.0,2*acoustic-speed));
         double work=impulse*(speed+0.5*impulse/reduced);
         consume(a,work*u.available/budget,u.available);consume(b,work*v.available/budget,v.available);
         a.velocity-=n*(impulse/a.mass);b.velocity+=n*(impulse/b.mass);
@@ -53,8 +58,15 @@ void System::cool_surfaces(double dt){
     for(size_t i=0;i<bodies_.size();++i){
         auto& b=bodies_[i];if(!b.exposed)continue;
         double area=4*PI*b.radius*b.radius;
+        double exposed_mass=b.mass;
+        Layer surface_layer=b.contents.empty()?Layer::Crust:b.contents.front().layer;
+        if(!b.fragment){
+            exposed_mass=0;
+            for(const auto& p:b.contents)if(p.layer==surface_layer)exposed_mass+=p.mass;
+        }
         for(auto& p:b.contents){
-            double surface=area*(p.mass/b.mass);
+            if(!b.fragment && p.layer!=surface_layer)continue;
+            double surface=area*(p.mass/exposed_mass);
             double depth=p.skin_mass/(surface*b.density());
             radiation_+=cool(p,surface,dt,depth,std::exp(-cells[i].blocked));
         }

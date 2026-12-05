@@ -62,7 +62,7 @@ Array SolarSimulation::get_bodies() const {
             auto interior=solar::phase(p.layer,p.interior_h,p.pressure);
             auto surface=solar::phase(p.layer,p.skin_h);
             Dictionary c;c["source"]=int64_t(p.source);c["layer"]=int(p.layer);c["kg"]=p.mass;
-            c["interior_K"]=interior.temperature;c["skin_K"]=surface.temperature;c["pressure_Pa"]=p.pressure;
+            c["radiated_J"]=p.emitted;c["interior_K"]=interior.temperature;c["skin_K"]=surface.temperature;c["pressure_Pa"]=p.pressure;
             c["specific_energy"]=p.heat()/p.mass;c["liquid"]=interior.liquid;c["skin_liquid"]=surface.liquid;c["vapor"]=interior.vapor;
             composition.push_back(c);
             if(b.fragment || p.layer==solar::Layer::Crust)skin=std::max(skin,surface.temperature);
