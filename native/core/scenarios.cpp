@@ -3,7 +3,13 @@
 namespace solar {
 void System::reset_collision_demo(int scenario,double speed) {
     if(!std::isfinite(speed)||speed<=0||speed>1e6) throw std::invalid_argument("Invalid impact speed");
-    if(scenario>=4 && scenario<=6) {
+    if(scenario==7||scenario==8){
+        set_bodies({{1,"分层岩石行星",5.97e24,6371000,86164,{},{}},
+                    {11,"分层撞击体",1.2e23,1850000,86400,{9.8e6,2.4e6,0},{-speed,0,0}}});
+    }else if(scenario==9){
+        set_bodies({{11,"岩块甲",8e14,4200,86400,{-4900,0,0},{2,0,0},true},
+                    {12,"岩块乙",4e14,3300,86400,{4000,0,0},{-4,0,0},true}});
+    }else if(scenario>=4 && scenario<=6) {
         if(scenario==4) set_bodies({{1,"Earth",5.9724e24,6371000,86164,{},{}},
             {11,"Asteroid",1e18,50000,86400,{9e6,0,0},{-speed,0,0}}});
         if(scenario==5) set_bodies({{11,"Rock A",1e20,200000,86400,{-5e5,0,0},{speed/2,0,0}},

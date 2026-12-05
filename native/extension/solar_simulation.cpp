@@ -5,6 +5,7 @@
 using namespace godot;
 static PackedFloat64Array pack(solar::Vec3 v) {PackedFloat64Array a;a.push_back(v.x);a.push_back(v.y);a.push_back(v.z);return a;}
 void SolarSimulation::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("get_melt_surface","origin","units"),&SolarSimulation::get_melt_surface);
     ClassDB::bind_method(D_METHOD("load_scenario","scenario","speed","fragments"),&SolarSimulation::load_scenario);
     ClassDB::bind_method(D_METHOD("get_collision_events"),&SolarSimulation::get_collision_events);
     ClassDB::bind_method(D_METHOD("set_mass","id","mass"),&SolarSimulation::set_mass);
@@ -44,7 +45,7 @@ void SolarSimulation::advance(double real_seconds,double time_scale,double budge
 }
 Dictionary SolarSimulation::get_diagnostics() const {
     const auto d=system.diagnostics();Dictionary r;
-    r["time"]=system.time();r["fixed_step"]=fixed_step;r["physics_ms"]=last_ms;
+    r["radiated_J"]=system.radiated();r["time"]=system.time();r["fixed_step"]=fixed_step;r["physics_ms"]=last_ms;
     r["steps"]=last_steps;r["actual_rate"]=actual_rate;r["limited"]=limited;r["contact"]=contact;r["error"]=error;
     r["energy_j"]=d.energy;r["relative_energy_error"]=std::abs((d.energy-baseline.energy)/std::max(std::abs(baseline.energy),1.0));
     r["relative_angular_error"]=(d.angular_momentum-baseline.angular_momentum).norm()/std::max(baseline.angular_momentum.norm(),1.0);
@@ -56,6 +57,19 @@ Array SolarSimulation::get_bodies() const {
     for(const auto& b:system.bodies()){
         Dictionary d;d["id"]=int64_t(b.id);d["name"]=String::utf8(b.name.c_str());d["mass"]=b.mass;d["radius"]=b.radius;
         d["material"]=int(b.material);d["spin_angular_momentum"]=pack(b.spin_angular_momentum);d["fragment"]=b.fragment;d["density"]=b.density();d["spin_period"]=b.spin_period;d["position_m"]=pack(b.position);d["velocity_m_s"]=pack(b.velocity);
+        Array composition;double skin=0,liquid=0,vapor=0,thermal=0;
+        for(const auto& p:b.contents){
+            auto interior=solar::phase(p.layer,p.interior_h,p.pressure);
+            auto surface=solar::phase(p.layer,p.skin_h);
+            Dictionary c;c["source"]=int64_t(p.source);c["layer"]=int(p.layer);c["kg"]=p.mass;
+            c["radiated_J"]=p.emitted;c["interior_K"]=interior.temperature;c["skin_K"]=surface.temperature;c["pressure_Pa"]=p.pressure;
+            c["specific_energy"]=p.heat()/p.mass;c["liquid"]=interior.liquid;c["skin_liquid"]=surface.liquid;c["vapor"]=interior.vapor;
+            composition.push_back(c);
+            if(b.fragment || p.layer==solar::Layer::Crust)skin=std::max(skin,surface.temperature);
+            liquid+=p.mass*surface.liquid;vapor+=p.mass*surface.vapor;thermal+=p.heat();
+        }
+        d["composition"]=composition;d["surface_K"]=skin;d["surface_liquid"]=liquid/b.mass;
+        d["surface_vapor"]=vapor/b.mass;d["thermal_J"]=thermal;
         a.push_back(d);
     }return a;
 }

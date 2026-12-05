@@ -1,0 +1,15 @@
+[  1%] Built target generate_bindings
+[  2%] Building CXX object CMakeFiles/solar_core.dir/native/core/melt_flow.cpp.obj
+[  4%] Building CXX object CMakeFiles/solar_core.dir/native/core/physics.cpp.obj
+[ 90%] Built target godot-cpp
+/workspace/work/solar/native/core/physics.cpp:68:88: warning: missing field 'spin_angular_momentum' initializer [-Wmissing-field-initializers]
+   68 |         {1,"Earth",me,6371000,86164.1,separation*(-mm/(me+mm)),relative_v*(-mm/(me+mm))},
+      |                                                                                        ^
+/workspace/work/solar/native/core/physics.cpp:69:90: warning: missing field 'spin_angular_momentum' initializer [-Wmissing-field-initializers]
+   69 |         {2,"Moon",mm,1737400,655.720*3600,separation*(me/(me+mm)),relative_v*(me/(me+mm))}
+      |                                                                                          ^
+2 warnings generated.
+[ 91%] Linking CXX static library libsolar_core.a
+[ 94%] Built target solar_core
+[ 95%] Linking CXX shared library /workspace/work/solar/godot/bin/solar_physics.dll
+[100%] Built target solar_physics

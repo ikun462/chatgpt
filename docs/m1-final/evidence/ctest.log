@@ -1,0 +1,105 @@
+UpdateCTestConfiguration  from :/workspace/work/ext/DartConfiguration.tcl
+Parse Config file:/workspace/work/ext/DartConfiguration.tcl
+Test project /workspace/work/ext
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: physics_validation
+
+1: Test command: /workspace/work/ext/physics_tests
+1: Working Directory: /workspace/work/ext
+1: Test timeout computed to be: 1500
+1: 20 orbits dt=300s: max relative energy=3.58139333173e-08, momentum=5.72036884972e-14, angular momentum=4.96164184739e-14, radius=[363296440.008,405503699.524] m
+1: Kepler reference position errors (m), dt=7200/3600/1800: 99929.4408256, 24984.0899705, 6246.13064244; ratios 3.99972306151, 3.99993074123
+1: 4 massive bodies: conservation passed
+1: Input validation and swept-contact rollback passed
+1: Mass edit trajectory difference after 6000s: 54367.9668722 m
+1: ALL PHYSICS TESTS PASSED
+1/5 Test #1: physics_validation ...............   Passed    0.02 sec
+test 2
+    Start 2: final_material_validation
+
+2: Test command: /workspace/work/ext/final_tests
+2: Working Directory: /workspace/work/ext
+2: Test timeout computed to be: 1500
+2: bound_events=1 last=contact_aggregate end_s=12000
+2: third_min_gap_m=0
+2: cooling_J_per_kg dt_1=1.14023e+06 dt_half=1.11087e+06 dt_quarter=1.11016e+06 radius_10x=2.55873e+06
+2: scene=4 n=100 t=290.472 remnant=5.9724e+24 eject=0 melt_kg=0 target_mantle=0 mean_distance=0 energy_rel=-1.16918e-09 source_rel=0 P_rel=1.36067e-21 L_rel=0 thermal_gain=7.54131e+24 dissipated=5.02758e+25 radiation=5.70602e+19 wall_ms=0.575194
+2: scene=5 n=100 t=39.9987 remnant=0 eject=2e+20 melt_kg=1.86826e+20 target_mantle=0 mean_distance=260555 energy_rel=-7.75817e-12 source_rel=1.1008e-15 P_rel=0 L_rel=2.56654e-19 thermal_gain=6.74895e+26 dissipated=4.50015e+27 radiation=8.03046e+18 wall_ms=2.10285
+2: scene=6 n=100 t=196.796 remnant=7.3459e+22 eject=2e+18 melt_kg=1.5836e+18 target_mantle=0 mean_distance=85339.2 energy_rel=-1.00933e-12 source_rel=3.2e-17 P_rel=1.78647e-20 L_rel=2.17935e-16 thermal_gain=4.14619e+24 dissipated=2.76422e+25 radiation=4.86781e+17 wall_ms=2.53448
+2: scene=7 n=100 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=4.53853e+22 target_mantle=1.00652e+22 mean_distance=2.83478e+06 energy_rel=-1.96674e-12 source_rel=2.98589e-16 P_rel=3.61226e-17 L_rel=6.68125e-13 thermal_gain=1.58e+30 dissipated=1.05337e+31 radiation=1.54191e+22 wall_ms=3.06527
+2: scene=8 n=100 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=4.53853e+22 target_mantle=1.00652e+22 mean_distance=2.83478e+06 energy_rel=-1.96674e-12 source_rel=2.98589e-16 P_rel=3.61226e-17 L_rel=6.68125e-13 thermal_gain=1.58e+30 dissipated=1.05337e+31 radiation=1.54191e+22 wall_ms=3.25905
+2: trace id=13 t=127.6 r=9.24586e+06 v=6920.69 skin_K=3600 surface_liquid=0.842868 interior_K=3600 tracer_radiated_J=21373 radiated_system_J=1.54191e+22
+2: trace id=13 t=227.6 r=9.90268e+06 v=6433.99 skin_K=1628.96 surface_liquid=0 interior_K=1750 tracer_radiated_J=437257 radiated_system_J=1.72977e+23
+2: trace id=13 t=327.6 r=1.05164e+07 v=6015.61 skin_K=1164.87 surface_liquid=0 interior_K=1188.84 tracer_radiated_J=505909 radiated_system_J=2.82815e+23
+2: trace id=13 t=427.6 r=1.10924e+07 v=5647.63 skin_K=960.36 surface_liquid=0 interior_K=971.388 tracer_radiated_J=527076 radiated_system_J=3.686e+23
+2: trace id=13 t=527.6 r=1.16346e+07 v=5318.58 skin_K=848.955 surface_liquid=0 interior_K=855.679 tracer_radiated_J=538403 radiated_system_J=4.4574e+23
+2: trace id=13 t=627.6 r=1.21463e+07 v=5020.63 skin_K=775.529 surface_liquid=0 interior_K=780.208 tracer_radiated_J=545810 radiated_system_J=5.19536e+23
+2: trace id=13 t=727.6 r=1.26302e+07 v=4748.08 skin_K=722.099 surface_liquid=0 interior_K=725.614 tracer_radiated_J=551176 radiated_system_J=5.92936e+23
+2: trace id=13 t=827.6 r=1.30884e+07 v=4496.67 skin_K=680.777 surface_liquid=0 interior_K=683.553 tracer_radiated_J=555314 radiated_system_J=6.66639e+23
+2: trace id=13 t=927.6 r=1.35228e+07 v=4263.08 skin_K=647.472 surface_liquid=0 interior_K=649.743 tracer_radiated_J=558642 radiated_system_J=7.40647e+23
+2: trace id=13 t=1027.6 r=1.39349e+07 v=4044.73 skin_K=619.815 surface_liquid=0 interior_K=621.721 tracer_radiated_J=561402 radiated_system_J=8.14995e+23
+2: trace id=13 t=1127.6 r=1.43261e+07 v=3839.51 skin_K=596.323 surface_liquid=0 interior_K=597.956 tracer_radiated_J=563744 radiated_system_J=8.89503e+23
+2: trace id=13 t=1227.6 r=1.46976e+07 v=3645.72 skin_K=576.012 surface_liquid=0 interior_K=577.433 tracer_radiated_J=565766 radiated_system_J=9.64088e+23
+2: trace id=13 t=1327.6 r=1.50504e+07 v=3461.95 skin_K=558.199 surface_liquid=0 interior_K=559.453 tracer_radiated_J=567539 radiated_system_J=1.03853e+24
+2: trace id=13 t=1427.6 r=1.53855e+07 v=3287.02 skin_K=542.394 surface_liquid=0 interior_K=543.511 tracer_radiated_J=569111 radiated_system_J=1.11284e+24
+2: trace id=13 t=1527.6 r=1.57035e+07 v=3119.94 skin_K=528.232 surface_liquid=0 interior_K=529.237 tracer_radiated_J=570518 radiated_system_J=1.18705e+24
+2: trace id=13 t=1627.6 r=1.60054e+07 v=2959.86 skin_K=515.436 surface_liquid=0 interior_K=516.347 tracer_radiated_J=571790 radiated_system_J=1.26111e+24
+2: trace id=13 t=1727.6 r=1.62916e+07 v=2806.06 skin_K=503.791 surface_liquid=0 interior_K=504.623 tracer_radiated_J=572946 radiated_system_J=1.33949e+24
+2: trace id=13 t=1827.6 r=1.65628e+07 v=2657.91 skin_K=493.129 surface_liquid=0 interior_K=493.892 tracer_radiated_J=574005 radiated_system_J=1.41736e+24
+2: trace id=13 t=1927.6 r=1.68194e+07 v=2514.87 skin_K=483.313 surface_liquid=0 interior_K=484.017 tracer_radiated_J=574979 radiated_system_J=1.49395e+24
+2: scene=9 n=100 t=228.42 remnant=0 eject=1.2e+15 melt_kg=0 target_mantle=0 mean_distance=1700 energy_rel=-6.16469e-12 source_rel=0 P_rel=0 L_rel=0 thermal_gain=9.58488e+14 dissipated=6.39076e+15 radiation=1.25961e+11 wall_ms=0.418265
+2: scene=7 n=500 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=4.96878e+22 target_mantle=1.00652e+22 mean_distance=3.10665e+06 energy_rel=-1.5422e-12 source_rel=7.44209e-16 P_rel=2.13178e-17 L_rel=6.68113e-13 thermal_gain=1.54563e+30 dissipated=1.03045e+31 radiation=2.71936e+22 wall_ms=46.0049
+2: scene=7 n=1000 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=5.30948e+22 target_mantle=1.00652e+22 mean_distance=3.32055e+06 energy_rel=-3.15162e-12 source_rel=5.67621e-16 P_rel=8.72843e-17 L_rel=6.68123e-13 thermal_gain=1.52087e+30 dissipated=1.01393e+31 radiation=3.77043e+22 wall_ms=174.108
+2: FINAL_MATERIAL_TESTS_PASSED
+2/5 Test #2: final_material_validation ........   Passed    0.57 sec
+test 3
+    Start 3: m11_validation
+
+3: Test command: /workspace/work/ext/m11_tests
+3: Working Directory: /workspace/work/ext
+3: Test timeout computed to be: 1500
+3: A t=290.472 outcome=merge n=0 Eimpact=4.97894e+25 K=4.97894e+25->5.35798e+18 spin=0->0 U=-2.24206e+32->-2.24206e+32 dissipated=5.02758e+25 rel_mass=6.91721e-17 rel_P=0 rel_L=0 birth_max_km=0 outside_parents_km=0 dU_J=-4.86402e+23
+3: A first_remainder_max_m=3.74823e-05
+3: B t=39.9987 outcome=disruption n=500 Eimpact=5.626e+27 K=5.626e+27->1.1252e+27 spin=0->0 U=-5.67315e+24->-4.99208e+24 dissipated=4.50012e+27 rel_mass=-2.54083e-16 rel_P=0 rel_L=6.23825e-19 birth_max_km=427.874 outside_parents_km=34.6316 dU_J=6.81073e+23
+3: B first_remainder_max_m=6.45328
+3: C t=196.796 outcome=partial_ejection n=500 Eimpact=3.32082e+25 K=3.32086e+25->5.43012e+24 spin=0->4.36474e+20 U=-1.24385e+29->-1.24385e+29 dissipated=2.76304e+25 rel_mass=-2.46656e-17 rel_P=5.23215e-16 rel_L=1.50962e-15 birth_max_km=138.485 outside_parents_km=38.4854 dU_J=1.47699e+23
+3: C first_remainder_max_m=8.49815
+3: 55.8x t=49.0258 outcome=disruption n=500 Eimpact=5.62603e+27 K=5.62603e+27->2.68198e+27 spin=0->1.13813e+25 U=-5.67315e+24->-4.99208e+24 dissipated=2.93199e+27 rel_mass=-2.54083e-16 rel_P=2.79704e-17 rel_L=9.98072e-19 birth_max_km=427.874 outside_parents_km=34.6316 dU_J=6.81073e+23
+3: 55.8x first_remainder_max_m=642.323
+3: grazing t=63.9795 outcome=disruption n=500 Eimpact=5.62605e+27 K=5.62605e+27->3.8652e+27 spin=0->2.00316e+25 U=-5.67315e+24->-4.99208e+24 dissipated=1.74013e+27 rel_mass=-2.54083e-16 rel_P=1.30408e-17 rel_L=3.51908e-16 birth_max_km=427.874 outside_parents_km=34.6316 dU_J=6.81073e+23
+3: grazing first_remainder_max_m=214.508
+3: unequal t=43.5716 outcome=disruption n=500 Eimpact=2.25025e+27 K=3.51588e+27->1.87255e+27 spin=0->1.29494e+24 U=-2.54458e+24->-1.95003e+24 dissipated=1.64144e+27 rel_mass=-2.55492e-16 rel_P=1.79471e-16 rel_L=2.346e-16 birth_max_km=547.301 outside_parents_km=148.476 dU_J=5.94545e+23
+3: unequal first_remainder_max_m=225.999
+3/5 Test #3: m11_validation ...................   Passed    0.44 sec
+test 4
+    Start 4: m1_validation
+
+4: Test command: /workspace/work/ext/m1_tests
+4: Working Directory: /workspace/work/ext
+4: Test timeout computed to be: 1500
+4: scene=4 b=0 crater_m=448642 ejecta=0 signed_unresolved_J=5.02758e+25
+4: scene=5 b=0 crater_m=64000 ejecta=500 signed_unresolved_J=4.50012e+27
+4: scene=6 b=0.604116 crater_m=398042 ejecta=500 signed_unresolved_J=2.76304e+25
+4: M1_CORE_PASSED
+4/5 Test #4: m1_validation ....................   Passed    0.07 sec
+test 5
+    Start 5: collision_validation
+
+5: Test command: /workspace/work/ext/collision_tests
+5: Working Directory: /workspace/work/ext
+5: Test timeout computed to be: 1500
+5: fragments=100 full_pair_gravity_and_contacts_ms_per_step=0.105534
+5: fragments=500 full_pair_gravity_and_contacts_ms_per_step=2.2394
+5: fragments=1000 full_pair_gravity_and_contacts_ms_per_step=8.63822
+5: STAGE2 CORE PASSED
+5/5 Test #5: collision_validation .............   Passed    1.13 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   2.23 sec

@@ -1,4 +1,5 @@
 #pragma once
+#include "thermodynamics.hpp"
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -32,6 +33,9 @@ struct Body {
     Material material=Material::Rock;
     double strength=1e5; // J/kg phenomenological disruption strength
     double binding_correction=0; // J, stratified core relative to a homogeneous sphere
+    std::vector<Parcel> contents;
+    bool exposed=false;
+    double inertia_factor=0.4;
     double density() const { return mass/(4.0/3.0*PI*radius*radius*radius); }
 };
 struct Diagnostics {
@@ -61,6 +65,8 @@ class System {
     size_t fragment_count_=100;
     uint64_t next_id_=1;
     std::vector<CollisionEvent> events_;
+    double radiation_=0;
+    void cool_surfaces(double dt);
     int contact_depth_=0;
     bool step_impl(double dt);
     void resolve(size_t first, size_t second);
@@ -77,6 +83,7 @@ public:
     void set_mass(uint64_t id, double mass);
     bool step(double dt); // transactional; false on physical contact, state is unchanged
     const std::vector<Body>& bodies() const { return bodies_; }
+    double radiated() const {return radiation_;}
     double time() const { return time_; }
     Diagnostics diagnostics() const;
 };

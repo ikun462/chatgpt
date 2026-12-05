@@ -1,0 +1,3 @@
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
