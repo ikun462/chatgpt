@@ -1,0 +1,31 @@
+bound_events=1 last=contact_aggregate end_s=12000
+third_min_gap_m=0
+cooling_J_per_kg dt_1=1.14023e+06 dt_half=1.11087e+06 dt_quarter=1.11016e+06 radius_10x=2.55873e+06
+scene=4 n=100 t=290.472 remnant=5.9724e+24 eject=0 melt_kg=0 target_mantle=0 mean_distance=0 energy_rel=-1.16918e-09 source_rel=0 P_rel=1.36067e-21 L_rel=0 thermal_gain=7.54131e+24 dissipated=5.02758e+25 radiation=5.70602e+19 wall_ms=0.874704
+scene=5 n=100 t=39.9987 remnant=0 eject=2e+20 melt_kg=1.86826e+20 target_mantle=0 mean_distance=260555 energy_rel=-7.75817e-12 source_rel=1.1008e-15 P_rel=0 L_rel=2.56654e-19 thermal_gain=6.74895e+26 dissipated=4.50015e+27 radiation=8.03046e+18 wall_ms=2.57526
+scene=6 n=100 t=196.796 remnant=7.3459e+22 eject=2e+18 melt_kg=1.5836e+18 target_mantle=0 mean_distance=85339.2 energy_rel=-1.00933e-12 source_rel=3.2e-17 P_rel=1.78647e-20 L_rel=2.17935e-16 thermal_gain=4.14619e+24 dissipated=2.76422e+25 radiation=4.86781e+17 wall_ms=2.69018
+scene=7 n=100 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=4.53853e+22 target_mantle=1.00652e+22 mean_distance=2.83478e+06 energy_rel=-1.96674e-12 source_rel=2.98589e-16 P_rel=3.61226e-17 L_rel=6.68125e-13 thermal_gain=1.58e+30 dissipated=1.05337e+31 radiation=1.54191e+22 wall_ms=3.32649
+scene=8 n=100 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=4.53853e+22 target_mantle=1.00652e+22 mean_distance=2.83478e+06 energy_rel=-1.96674e-12 source_rel=2.98589e-16 P_rel=3.61226e-17 L_rel=6.68125e-13 thermal_gain=1.58e+30 dissipated=1.05337e+31 radiation=1.54191e+22 wall_ms=3.23966
+trace id=13 t=127.6 r=9.24586e+06 v=6920.69 skin_K=3600 surface_liquid=0.842868 interior_K=3600 tracer_radiated_J=21373 radiated_system_J=1.54191e+22
+trace id=13 t=227.6 r=9.90268e+06 v=6433.99 skin_K=1628.96 surface_liquid=0 interior_K=1750 tracer_radiated_J=437257 radiated_system_J=1.72977e+23
+trace id=13 t=327.6 r=1.05164e+07 v=6015.61 skin_K=1164.87 surface_liquid=0 interior_K=1188.84 tracer_radiated_J=505909 radiated_system_J=2.82815e+23
+trace id=13 t=427.6 r=1.10924e+07 v=5647.63 skin_K=960.36 surface_liquid=0 interior_K=971.388 tracer_radiated_J=527076 radiated_system_J=3.686e+23
+trace id=13 t=527.6 r=1.16346e+07 v=5318.58 skin_K=848.955 surface_liquid=0 interior_K=855.679 tracer_radiated_J=538403 radiated_system_J=4.4574e+23
+trace id=13 t=627.6 r=1.21463e+07 v=5020.63 skin_K=775.529 surface_liquid=0 interior_K=780.208 tracer_radiated_J=545810 radiated_system_J=5.19536e+23
+trace id=13 t=727.6 r=1.26302e+07 v=4748.08 skin_K=722.099 surface_liquid=0 interior_K=725.614 tracer_radiated_J=551176 radiated_system_J=5.92936e+23
+trace id=13 t=827.6 r=1.30884e+07 v=4496.67 skin_K=680.777 surface_liquid=0 interior_K=683.553 tracer_radiated_J=555314 radiated_system_J=6.66639e+23
+trace id=13 t=927.6 r=1.35228e+07 v=4263.08 skin_K=647.472 surface_liquid=0 interior_K=649.743 tracer_radiated_J=558642 radiated_system_J=7.40647e+23
+trace id=13 t=1027.6 r=1.39349e+07 v=4044.73 skin_K=619.815 surface_liquid=0 interior_K=621.721 tracer_radiated_J=561402 radiated_system_J=8.14995e+23
+trace id=13 t=1127.6 r=1.43261e+07 v=3839.51 skin_K=596.323 surface_liquid=0 interior_K=597.956 tracer_radiated_J=563744 radiated_system_J=8.89503e+23
+trace id=13 t=1227.6 r=1.46976e+07 v=3645.72 skin_K=576.012 surface_liquid=0 interior_K=577.433 tracer_radiated_J=565766 radiated_system_J=9.64088e+23
+trace id=13 t=1327.6 r=1.50504e+07 v=3461.95 skin_K=558.199 surface_liquid=0 interior_K=559.453 tracer_radiated_J=567539 radiated_system_J=1.03853e+24
+trace id=13 t=1427.6 r=1.53855e+07 v=3287.02 skin_K=542.394 surface_liquid=0 interior_K=543.511 tracer_radiated_J=569111 radiated_system_J=1.11284e+24
+trace id=13 t=1527.6 r=1.57035e+07 v=3119.94 skin_K=528.232 surface_liquid=0 interior_K=529.237 tracer_radiated_J=570518 radiated_system_J=1.18705e+24
+trace id=13 t=1627.6 r=1.60054e+07 v=2959.86 skin_K=515.436 surface_liquid=0 interior_K=516.347 tracer_radiated_J=571790 radiated_system_J=1.26111e+24
+trace id=13 t=1727.6 r=1.62916e+07 v=2806.06 skin_K=503.791 surface_liquid=0 interior_K=504.623 tracer_radiated_J=572946 radiated_system_J=1.33949e+24
+trace id=13 t=1827.6 r=1.65628e+07 v=2657.91 skin_K=493.129 surface_liquid=0 interior_K=493.892 tracer_radiated_J=574005 radiated_system_J=1.41736e+24
+trace id=13 t=1927.6 r=1.68194e+07 v=2514.87 skin_K=483.313 surface_liquid=0 interior_K=484.017 tracer_radiated_J=574979 radiated_system_J=1.49395e+24
+scene=9 n=100 t=228.42 remnant=0 eject=1.2e+15 melt_kg=0 target_mantle=0 mean_distance=1700 energy_rel=-6.16469e-12 source_rel=0 P_rel=0 L_rel=0 thermal_gain=9.58488e+14 dissipated=6.39076e+15 radiation=1.25961e+11 wall_ms=0.420051
+scene=7 n=500 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=4.96878e+22 target_mantle=1.00652e+22 mean_distance=3.10665e+06 energy_rel=-1.5422e-12 source_rel=7.44209e-16 P_rel=2.13178e-17 L_rel=6.68113e-13 thermal_gain=1.54563e+30 dissipated=1.03045e+31 radiation=2.71936e+22 wall_ms=71.6476
+scene=7 n=1000 t=126.596 remnant=5.93008e+24 eject=1.59915e+23 melt_kg=5.30948e+22 target_mantle=1.00652e+22 mean_distance=3.32055e+06 energy_rel=-3.15162e-12 source_rel=5.67621e-16 P_rel=8.72843e-17 L_rel=6.68123e-13 thermal_gain=1.52087e+30 dissipated=1.01393e+31 radiation=3.77043e+22 wall_ms=236.019
+FINAL_MATERIAL_TESTS_PASSED
