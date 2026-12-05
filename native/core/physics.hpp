@@ -35,6 +35,7 @@ struct Body {
     double binding_correction=0; // J, stratified core relative to a homogeneous sphere
     std::vector<Parcel> contents;
     bool exposed=false;
+    double inertia_factor=0.4;
     double density() const { return mass/(4.0/3.0*PI*radius*radius*radius); }
 };
 struct Diagnostics {

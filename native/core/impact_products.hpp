@@ -29,7 +29,7 @@ inline Vec3 angular_rate(const std::vector<Body>& products,Vec3 center,Vec3 L){
     for(const auto& b:products){
         auto r=b.position-center;double x[]={r.x,r.y,r.z};
         for(int i=0;i<3;++i)for(int j=0;j<3;++j)
-            I[i][j]+=b.mass*((i==j?r.dot(r)+0.4*b.radius*b.radius:0)-x[i]*x[j]);
+            I[i][j]+=b.mass*((i==j?r.dot(r)+b.inertia_factor*b.radius*b.radius:0)-x[i]*x[j]);
     }
     for(int i=0;i<3;++i)for(int j=0;j<=i;++j){
         double s=I[i][j];for(int k=0;k<j;++k)s-=F[i][k]*F[j][k];

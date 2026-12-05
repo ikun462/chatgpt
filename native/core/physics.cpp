@@ -127,17 +127,6 @@ bool System::step_impl(double dt) {
     bodies_.swap(trial_); cool_surfaces(dt); time_+=dt;
     return true;
 }
-void System::cool_surfaces(double dt){
-    if(dt<=0)return;
-    for(auto& b:bodies_)if(b.exposed){
-        double area=4*PI*b.radius*b.radius;
-        for(auto& p:b.contents){
-            double surface=area*(p.mass/b.mass);
-            double depth=p.skin_mass/(surface*b.density());
-            radiation_+=cool(p,surface,dt,depth);
-        }
-    }
-}
 Diagnostics System::diagnostics() const {
     Diagnostics d; double mass=0;
     for(const auto& b:bodies_) {

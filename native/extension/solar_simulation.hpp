@@ -18,6 +18,7 @@ protected:
     static void _bind_methods();
 public:
     SolarSimulation();
+    godot::Array get_melt_surface(int origin,double units)const;
     void reset();
     void load_scenario(int scenario,double speed,int fragments);
     godot::Array get_collision_events() const;
